@@ -300,6 +300,34 @@ echo 'net.ipv4.ip_forward=1' > /etc/sysctl.d/30-virtualap.conf
 # until the phone reboots. Nothing in this image needs debugfs.
 sed -i '/-t debugfs debugfs/d' /etc/init.d/boot
 if grep -q debugfs /etc/init.d/boot; then echo "debugfs mount still in /etc/init.d/boot"; exit 1; fi
+
+# procd's ujail builds each jail's /dev with mknod, which an unprivileged
+# Droidspaces container (a user namespace) refuses, so every jailed service
+# (dnsmasq, odhcpd...) crash-loops and the LAN gets no DHCP or DNS. procd runs
+# a service unjailed when /sbin/ujail is missing, so this sets it aside at boot
+# when mknod is refused and puts it back when it works: a privileged container,
+# or one converted back, keeps its jails.
+cat > /etc/init.d/droidspaces-ujail <<'UJAILEOF'
+#!/bin/sh /etc/rc.common
+# Droidspaces: ujail builds each jail's /dev with mknod, which an unprivileged
+# container (a user namespace) refuses, and procd runs services unjailed when
+# /sbin/ujail is missing. Without it those services also lose procd's seccomp
+# profiles; the container's own namespace and seccomp still hold them.
+START=11
+
+boot() {
+	if mknod /tmp/.ds-ujail-probe c 1 3 2>/dev/null; then
+		rm -f /tmp/.ds-ujail-probe
+		[ -e /sbin/ujail.droidspaces-off ] && mv /sbin/ujail.droidspaces-off /sbin/ujail
+	else
+		[ -e /sbin/ujail ] && mv /sbin/ujail /sbin/ujail.droidspaces-off
+	fi
+	return 0
+}
+UJAILEOF
+chmod 755 /etc/init.d/droidspaces-ujail
+mkdir -p /etc/rc.d
+ln -sf ../init.d/droidspaces-ujail /etc/rc.d/S11droidspaces-ujail
 echo "Droidspaces/VirtualAP OpenWrt image built on $(date)" > /etc/droidspaces
 
 # Trim opkg lists; keep /tmp (resolv.conf symlink + tmpfs at runtime)
