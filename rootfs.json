@@ -6,11 +6,11 @@
     "description": "Alpine Linux v3.23 rootfs with basic packages, development tools, Python, and Docker.",
     "architecture": "aarch64",
     "file": "Alpine-base",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Alpine-base-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "e3092ef98b076fedeacc28a50cf67e00f912cd7be9aaf802344d9f131d108bc2",
-    "size_bytes": 234930828,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Alpine-base-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "d0327a8ba5bc1c9af354ea405d5b9c97be01f5442f2e4cb6f37ea0bc19fbdc0f",
+    "size_bytes": 234908336,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -19,11 +19,11 @@
     "description": "Minimal Alpine Linux v3.23 rootfs with basic packages.",
     "architecture": "aarch64",
     "file": "Alpine-Minimal",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Alpine-Minimal-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "d3de9f3a06f949a6e69955abba464198fd8ea5243062c238f325b9144c0be7fa",
-    "size_bytes": 10137336,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Alpine-Minimal-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "0e9c11964051ad756d2a3b3fa9f0c3cc9743bc517dac1a6499e912a2466ebf88",
+    "size_bytes": 10137656,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -32,11 +32,11 @@
     "description": "Arch Linux rootfs with basic packages, development tools and Docker (Runs on Kernel 5.10 and above only).",
     "architecture": "aarch64",
     "file": "Arch-base-Kernel-5.10-and-up",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Arch-base-Kernel-5.10-and-up-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "164001daf305d15a19da0e65e95f3fada85411b616b92479a3318b96846db57d",
-    "size_bytes": 366764316,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Arch-base-Kernel-5.10-and-up-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "cbfd80a4a87bfcfa88159e53ed6ac7734e59c581c3c5ccab206424db3f1d59fe",
+    "size_bytes": 366790240,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -45,11 +45,11 @@
     "description": "Minimal Arch Linux rootfs with basic packages. (Runs on Kernel 5.10 and above only).",
     "architecture": "aarch64",
     "file": "Arch-Minimal-Kernel-5.10-and-up",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Arch-Minimal-Kernel-5.10-and-up-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "21065275d50daeae371bcc626fe18426807bc3925c36e3ebe062659c7e34fe45",
-    "size_bytes": 110237140,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Arch-Minimal-Kernel-5.10-and-up-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "c6131cb09b40099e70c5b5bc21828d770b34c6aabb62ad5d98cec0ef5edef2e9",
+    "size_bytes": 110254804,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -58,11 +58,11 @@
     "description": "Arch Linux rootfs with the bspwm tiling window manager (touch-friendly Catppuccin desktop). Runs on Kernel 5.10 and above only.",
     "architecture": "aarch64",
     "file": "Arch-bspwm-Kernel-5.10-and-up",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Arch-bspwm-Kernel-5.10-and-up-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "8281c3397ad6b6ab8588b69f151ecdccc09f23b90fea30bda6020af97073f698",
-    "size_bytes": 367951528,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Arch-bspwm-Kernel-5.10-and-up-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "c0d9924fac6d26e30becbc0070653fc651bdfc8afdbd764331dbb0c27e5a4377",
+    "size_bytes": 367942820,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -71,11 +71,11 @@
     "description": "Azure Linux 3.0 rootfs with basic packages.",
     "architecture": "aarch64",
     "file": "AzureLinux-3.0-Minimal",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/AzureLinux-3.0-Minimal-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "a0d56880fb65f1024d98fdc39cdf2dd573ad1d17e4d9ecbf3918617100a9405e",
-    "size_bytes": 87429868,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/AzureLinux-3.0-Minimal-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "cb14fd1d3c3bb0872ee757a2ef346f262a3f83493cf8ef0e932d8c9aafa66aa9",
+    "size_bytes": 87420036,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -84,11 +84,11 @@
     "description": "Debian 13 rootfs with basic packages, development tools, Docker, XFCE desktop environment.",
     "architecture": "aarch64",
     "file": "Debian-13-XFCE",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Debian-13-XFCE-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "8886391e87e218ed38a97dc3638fb5fa47505195135ccf2775bb4307845c2b77",
-    "size_bytes": 638237312,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Debian-13-XFCE-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "61b2964fdac5791012bda3a47f9f67ff5dd625c5e7ca27315e117e8cd7d719ed",
+    "size_bytes": 638212348,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -97,11 +97,11 @@
     "description": "Debian 13 rootfs with basic packages, development tools, and Docker.",
     "architecture": "aarch64",
     "file": "Debian-13-base",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Debian-13-base-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "8b621991746eae06362a3ff20dd449939262499e95e0193973abeab3e8a7c626",
-    "size_bytes": 344811156,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Debian-13-base-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "016775b2adf6112dde3fdce40953a7c146c9c1bc8d2ab0051d60d7c579b8a94e",
+    "size_bytes": 344749148,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -110,11 +110,11 @@
     "description": "Minimal Debian 13 rootfs with basic packages.",
     "architecture": "aarch64",
     "file": "Debian-13-Minimal",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Debian-13-Minimal-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "20e848091ed1f257eccb3f029d9c4471a85a2f62dac072305f4ad9dd45457ccc",
-    "size_bytes": 98676380,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Debian-13-Minimal-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "0fb56a9af724c2a4cdb0e87c5378205e14bf219213ad9a381dc240132a397738",
+    "size_bytes": 98714608,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -123,11 +123,11 @@
     "description": "Minimal Kali Linux rootfs with basic packages.",
     "architecture": "aarch64",
     "file": "Kali-Linux-Minimal",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Kali-Linux-Minimal-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "ec991b7cbc435c79df6fdbd7c25d32b028fb9a7240e4bd1d6b4f547bcbf69b11",
-    "size_bytes": 116715552,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Kali-Linux-Minimal-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "2de15dbd7d3eaaa60db071941d35de81a84a29f9687fd557b225d0d3bfe4f47e",
+    "size_bytes": 116716420,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -136,11 +136,11 @@
     "description": "Kali Linux rootfs with basic packages, development tools, Docker, and XFCE desktop environment.",
     "architecture": "aarch64",
     "file": "Kali-Linux-XFCE",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Kali-Linux-XFCE-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "38d0a6a9d88e83b6b9bf86be7aa34a75a4117dda8ea52c4d869fdcba15f8fecf",
-    "size_bytes": 836834992,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Kali-Linux-XFCE-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "b1b362f61b486293177e07daa3efd3c04f5cb6aabd7fe498408425df6ebcae64",
+    "size_bytes": 836595256,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -149,11 +149,11 @@
     "description": "Minimal OpenWrt 24.10 router rootfs built for Android kernels: nftables/fw4 stripped out in favor of iptables-legacy + fw3, with full firewall (NAT, zones, masquerade) working. Tuned for VirtualAP's managed-hotspot (container) mode, and serves Droidspaces gateway-mode clients on eth1 and USB Arsenal's gateway mode on usb0 out of the box.",
     "architecture": "aarch64",
     "file": "OpenWrt-24.10-Minimal",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/OpenWrt-24.10-Minimal-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "46e5badf2bb5350a9fe236735d7ce03919cdc248cfad3c5392e26c915236d927",
-    "size_bytes": 3002048,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/OpenWrt-24.10-Minimal-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "b3c5981fe02b4e6a3972e5b76cee7a69b77451c046c1a2b92478b7027d086145",
+    "size_bytes": 3004452,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -162,11 +162,11 @@
     "description": "Minimal OpenWrt 24.10 router rootfs built for Android kernels: nftables/fw4 stripped out in favor of iptables-legacy + fw3, with full firewall (NAT, zones, masquerade) working. Tuned for VirtualAP's managed-hotspot (container) mode, and serves Droidspaces gateway-mode clients on eth1 and USB Arsenal's gateway mode on usb0 out of the box.",
     "architecture": "armhf",
     "file": "OpenWrt-24.10-Minimal",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/OpenWrt-24.10-Minimal-Droidspaces-rootfs-armhf-20261213-v20261213-122758.tar.xz",
-    "sha256": "d34769db113265a434a2ae1ce00189deb58eea99963cd9bb90697e619740db00",
-    "size_bytes": 2742404,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/OpenWrt-24.10-Minimal-Droidspaces-rootfs-armhf-20261214-v20261214-211154.tar.xz",
+    "sha256": "b69e2db0b1b59dbddb49545a0bd67874394950378d645128df3bc2c1aeffafd7",
+    "size_bytes": 2744068,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -175,11 +175,11 @@
     "description": "Ubuntu 22.04 rootfs with basic packages, development tools, and Docker.",
     "architecture": "aarch64",
     "file": "Ubuntu-22.04-base",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Ubuntu-22.04-base-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "6c4acfc0a051c7951149d01d49b2a8a747bd4d8f6e9f64c21b9076a7e01cb8aa",
-    "size_bytes": 272887468,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Ubuntu-22.04-base-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "905d9543b58772dfe852dbc0267900ab1c51d0a2ec3165140b604d6f74c79fc6",
+    "size_bytes": 272885240,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -188,11 +188,11 @@
     "description": "Minimal Ubuntu 22.04 rootfs with basic packages..",
     "architecture": "aarch64",
     "file": "Ubuntu-22.04-Minimal",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Ubuntu-22.04-Minimal-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "75fd8f50c33b1a29e19ad137e785e415c4e664fda2bb43e726974dffef1ae500",
-    "size_bytes": 65253968,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Ubuntu-22.04-Minimal-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "68a9089bc4eef545488bd39d03e5d6561535b44edb65a91d36596cd4520445bb",
+    "size_bytes": 65223472,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -201,11 +201,11 @@
     "description": "Ubuntu 24.04 rootfs with basic packages, development tools, and Docker.",
     "architecture": "aarch64",
     "file": "Ubuntu-24.04-base",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Ubuntu-24.04-base-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "8c540fa6577a4d0c86e188db6718733ea53cbd9f30656c86c5bc60ad7e9683f0",
-    "size_bytes": 299791728,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Ubuntu-24.04-base-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "6f2bc1d7acfd1b399ecb6ce11bf03b57bd9de69e68d5305464ace7fc43670ae5",
+    "size_bytes": 299805768,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -214,11 +214,11 @@
     "description": "Minimal Ubuntu 24.04 rootfs with basic packages.",
     "architecture": "aarch64",
     "file": "Ubuntu-24.04-Minimal",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Ubuntu-24.04-Minimal-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "301990defb75e43f9a35fad0993fd53dd85cfdd8b8a23c4988b612efb410c194",
-    "size_bytes": 70894728,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Ubuntu-24.04-Minimal-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "06a2ad6d01365e21ead6afb03f8e4726cdba4b30d32375d88d13472ce5c30181",
+    "size_bytes": 70914816,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -227,11 +227,11 @@
     "description": "Ubuntu 24.04 rootfs with basic packages, development tools, Docker and XFCE desktop environment.",
     "architecture": "aarch64",
     "file": "Ubuntu-24.04-XFCE",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Ubuntu-24.04-XFCE-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "c72ee360aaddf6a9d8daf02a0f71eb121a66cdaa79df4a4c97d7e85e2acd5fab",
-    "size_bytes": 564080632,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Ubuntu-24.04-XFCE-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "f29d12f582080cd12b6b21d8c2d397785d3103f527c9b0d6f93e16cfd2885b98",
+    "size_bytes": 564019604,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   },
   {
     "author": "Droidspaces developers",
@@ -240,10 +240,10 @@
     "description": "Ubuntu 24.04 rootfs with basic packages and the bspwm tiling window manager (touch-friendly Catppuccin desktop).",
     "architecture": "aarch64",
     "file": "Ubuntu-24.04-bspwm",
-    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261213-122758/Ubuntu-24.04-bspwm-Droidspaces-rootfs-aarch64-20261213-v20261213-122758.tar.xz",
-    "sha256": "52f895e8982ab5f806a86efc5efdd13dc24fca5de9a2a181fe5bebb82ca2e295",
-    "size_bytes": 387098044,
-    "version": "v20261213-122758",
-    "build_date": "20261213"
+    "download_url": "https://github.com/Droidspaces/Droidspaces-rootfs-builder/releases/download/v20261214-211154/Ubuntu-24.04-bspwm-Droidspaces-rootfs-aarch64-20261214-v20261214-211154.tar.xz",
+    "sha256": "6fe309021bcc5dd1d8a2a6bbf63479d8a620dd415918592bb0ee311bbe093dd9",
+    "size_bytes": 387105296,
+    "version": "v20261214-211154",
+    "build_date": "20261214"
   }
 ]
