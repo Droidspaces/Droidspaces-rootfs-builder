@@ -129,6 +129,7 @@ RUN apt-get update && \
     xfce4-clipman-plugin \
     xinit \
     xorg \
+    xwayland \
     dbus-x11 \
     at-spi2-core \
     tumbler \
@@ -319,30 +320,9 @@ fi
 echo "Post-extraction fixes applied on $(date)" > /etc/droidspaces
 EOF_RUN
 
-# Install and enable XFCE autostart service
-COPY scripts/xfce-start /usr/local/bin/xfce-start
-RUN chmod +x /usr/local/bin/xfce-start
-
-RUN cat > /etc/systemd/system/xfce-autostart.service << 'EOF'
-[Unit]
-Description=XFCE Autostart
-After=graphical.target
-
-[Service]
-Type=simple
-User=root
-ExecCondition=/bin/sh -c "grep -qE '^enable_(termux_)?x11=1' /run/droidspaces/container.config"
-ExecCondition=/bin/sh -c "test -S /tmp/.X11-unix/X5"
-ExecStart=/usr/local/bin/xfce-start
-Restart=on-failure
-
-[Install]
-WantedBy=graphical.target
-EOF
-
-RUN chmod 644 /etc/systemd/system/xfce-autostart.service && \
-    mkdir -p /etc/systemd/system/graphical.target.wants && \
-    ln -sf /etc/systemd/system/xfce-autostart.service /etc/systemd/system/graphical.target.wants/xfce-autostart.service
+# Xwayland, XFCE and sound come up on Zygone's screen from Zygone's own units
+COPY scripts/install-zygone /usr/local/bin/install-zygone
+RUN chmod +x /usr/local/bin/install-zygone && install-zygone xfce
 
 # Update icon and font caches in a final setup layer
 RUN gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true && \
@@ -406,7 +386,7 @@ RUN apt-get clean && \
 FROM scratch AS export
 LABEL droidspaces.name="Debian 13 GNU/Linux (Trixie) - XFCE" \
       droidspaces.distro="Debian" \
-      droidspaces.description="Debian 13 rootfs with basic packages, development tools, Docker, XFCE desktop environment." \
+      droidspaces.description="Debian 13 rootfs with basic packages, development tools, Docker and the XFCE desktop, shown on the phone's screen by Zygone." \
       droidspaces.author="Droidspaces developers"
 
 # Copy the entire filesystem from the customizer stage

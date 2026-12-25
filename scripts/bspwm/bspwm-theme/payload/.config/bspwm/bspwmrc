@@ -49,7 +49,7 @@ sleep 0.3; [ "$(cfg_get NOTIFY on)" = on ] || dunstctl set-paused true
 pkill -f "[e]dge-resize.py"; python3 "$HOME/.config/bspwm/edge-resize.py" &
 "$HOME/.config/polybar/launch.sh" &
 
-# Termux:X11 resizes the screen when its extra-keys row is shown/hidden: refresh wallpaper pixmap and bars.
+# Zygone resizes the screen when its keyboard is shown or the picture is turned: refresh wallpaper pixmap and bars.
 pkill -f "[b]spc subscribe monitor_geometry"; pkill -f "[s]creen-watch.sh"
 "$HOME/.config/bspwm/screen-watch.sh" &
 pkill -f "[d]esktops.sh watch"; "$HOME/.config/bspwm/desktops.sh" watch &

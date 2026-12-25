@@ -1,5 +1,5 @@
 #!/bin/sh
-# Keeps the desktop responsive when Termux:X11 resizes the screen (keyboard, keys row, rotation).
+# Keeps the desktop responsive when Zygone resizes the screen (its keyboard, the camera area, rotation).
 # Critical path is a single xdotool move of the dock; everything else runs afterwards in the background.
 . "$HOME/.config/bspwm/lib.sh"
 mkdir -p "$HOME/.cache"

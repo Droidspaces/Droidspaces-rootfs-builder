@@ -13,8 +13,7 @@ COPY scripts/bashrc.sh /etc/profile.d/ds-aliases.sh
 RUN chmod +x /usr/local/bin/download-firmware /etc/profile.d/ds-aliases.sh
 
 # Update base system and install everything in a single layer.
-# The container never runs an X server of its own - Termux:X11 provides it over
-# /tmp/.X11-unix - so only X client libraries and the tools the theme calls are needed.
+# X is Xwayland on Zygone's screen.
 RUN pacman -Syu --noconfirm && \
     pacman -S --noconfirm \
     # Core utilities
@@ -75,7 +74,8 @@ RUN pacman -Syu --noconfirm && \
     python-gobject \
     # avahi-discover is a Python/D-Bus app; without this it exits on "No module named dbus"
     python-dbus \
-    # Audio (libpulse ships pactl; the daemon lives on the Android side)
+    # Audio (the daemon plays into Zygone's speaker pipe; libpulse ships pactl)
+    pulseaudio \
     libpulse \
     pavucontrol \
     # bspwm desktop and X stack
@@ -89,6 +89,7 @@ RUN pacman -Syu --noconfirm && \
     xdotool \
     scrot \
     xorg-server \
+    xorg-xwayland \
     xorg-xinit \
     xorg-xdpyinfo \
     xorg-xrdb \
@@ -135,38 +136,15 @@ RUN pacman -Syu --noconfirm && \
     && pacman -Scc --noconfirm
 
 # ============================================================
-# Wire up the bspwm desktop: session launchers, autostart unit,
+# Wire up the bspwm desktop: session launcher, Zygone's units,
 # icon/font caches, and the Catppuccin theme.
 # ============================================================
 
-# Install the bspwm session launchers and the autostart service
-COPY scripts/bspwm/bspwm-start   /usr/local/bin/bspwm-start
+# Xwayland, bspwm and sound come up on Zygone's screen from Zygone's XFCE units,
+# which install-zygone rewrites to start bspwm-session
 COPY scripts/bspwm/bspwm-session /usr/local/bin/bspwm-session
-RUN chmod +x /usr/local/bin/bspwm-start /usr/local/bin/bspwm-session
-
-RUN cat > /etc/systemd/system/bspwm-autostart.service << 'EOF'
-[Unit]
-Description=bspwm touch desktop on Termux:X11 (Droidspaces)
-After=graphical.target dbus.service systemd-logind.service
-ConditionPathExists=/run/droidspaces/container.config
-
-[Service]
-Type=simple
-User=root
-# bspwm-start waits for the X server itself, so only the X11 flag is gated here.
-ExecCondition=/bin/sh -c "grep -qE '^enable_(termux_)?x11=1' /run/droidspaces/container.config"
-ExecStart=/usr/local/bin/bspwm-start
-Restart=always
-RestartSec=3
-TimeoutStopSec=10
-
-[Install]
-WantedBy=graphical.target
-EOF
-
-RUN chmod 644 /etc/systemd/system/bspwm-autostart.service && \
-    mkdir -p /etc/systemd/system/graphical.target.wants && \
-    ln -sf /etc/systemd/system/bspwm-autostart.service /etc/systemd/system/graphical.target.wants/bspwm-autostart.service
+COPY scripts/install-zygone /usr/local/bin/install-zygone
+RUN chmod +x /usr/local/bin/bspwm-session /usr/local/bin/install-zygone && install-zygone bspwm
 
 # Update icon and font caches in a final setup layer
 RUN gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true && \
@@ -175,7 +153,7 @@ RUN gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true && \
     fc-cache -fv
 
 # Seed the bspwm touch theme so EVERY user gets it by default.
-#   /usr/share/droidspaces/bspwm-theme  - read-only master copy (source for runtime seeding)
+#   /usr/share/droidspaces/bspwm-theme  - read-only master copy, to restore a home from
 #   /root                               - the default desktop user (root)
 #   /etc/skel                           - future users created with useradd -m
 # gtk-4.0/wallpaper links are RELATIVE so they stay valid wherever the home ends up.
@@ -196,12 +174,12 @@ RUN set -eu; \
         done; \
         ln -sfn "../../Pictures/wallpapers/evening-sky.png" "$home/.config/bspwm/wallpaper"; \
         chmod +x "$home"/.config/bspwm/*.sh "$home"/.config/bspwm/*.py \
-                 "$home"/.config/polybar/launch.sh "$home"/start-desktop.sh 2>/dev/null || true; \
+                 "$home"/.config/polybar/launch.sh 2>/dev/null || true; \
         chmod -x "$home"/.config/bspwm/autostart.d/* 2>/dev/null || true; \
         [ -f "$home/.config/Thunar/uca.xml" ] && \
             sed -i "s#<unique-id>PLACEHOLDER</unique-id>#<unique-id>1000000000-1</unique-id>#" "$home/.config/Thunar/uca.xml" || true; \
     done; \
-    chown -R root:root /root/.config /root/.themes /root/.local /root/Pictures /root/start-desktop.sh
+    chown -R root:root /root/.config /root/.themes /root/.local /root/Pictures
 
 # ============================================================
 # Android / Droidspaces container compatibility fixes.
@@ -375,7 +353,7 @@ RUN pacman -Scc --noconfirm && \
 FROM scratch AS export
 LABEL droidspaces.name="Arch Linux - bspwm" \
       droidspaces.distro="Arch" \
-      droidspaces.description="Arch Linux rootfs with the bspwm tiling window manager (touch-friendly Catppuccin desktop). Runs on Kernel 5.10 and above only." \
+      droidspaces.description="Arch Linux rootfs with the bspwm tiling window manager (touch-friendly Catppuccin desktop), shown on the phone's screen by Zygone. Runs on Kernel 5.10 and above only." \
       droidspaces.author="Droidspaces developers"
 
 # Copy the entire filesystem from the customizer stage

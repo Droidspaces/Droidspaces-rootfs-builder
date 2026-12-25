@@ -1,10 +1,6 @@
 #!/bin/sh
-# Droidspaces: the bspwm session, run as the desktop user by bspwm-start.
-# User-agnostic body of the interactive ~/start-desktop.sh (no scale seeding, no already-running
-# guard — the systemd service owns the lifecycle).
-export DISPLAY="${DISPLAY:-:5}"
-# Termux:X11 uses an unauthenticated socket; a stale XAUTHORITY from the login session breaks it.
-unset XAUTHORITY
+# Droidspaces: the bspwm session. zygone-bspwm.service runs it on Xwayland's display, as root or
+# as DESKTOP_USER, and owns the lifecycle.
 export HOME="${HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}"
 export USER="${USER:-$(id -un)}"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -15,12 +11,11 @@ export _JAVA_AWT_WM_NONREPARENTING=1
 export TERMINAL=xfce4-terminal
 
 if ! xdpyinfo >/dev/null 2>&1; then
-    echo "No X server on $DISPLAY after handoff" >&2
+    echo "No X server on $DISPLAY" >&2
     exit 1
 fi
-# dbus-run-session, not dbus-launch: dbus-launch's --exit-with-session babysitter tears the
-# bus down immediately on Termux:X11 (it cannot hold a connection to the unauthenticated
-# display), leaving DBUS_SESSION_BUS_ADDRESS pointing at a socket that never existed. That
-# breaks dunst notifications, and on Xfce 4.20 xfce4-terminal (which reads its settings from
-# xfconf over the session bus) falls back to an unthemed black window with a menubar.
+# dbus-run-session, not dbus-launch: its bus does not hang on the X connection. A bus that
+# dies leaves DBUS_SESSION_BUS_ADDRESS pointing at a dead socket, which breaks dunst
+# notifications, and on Xfce 4.20 xfce4-terminal (which reads its settings from xfconf over
+# the session bus) falls back to an unthemed black window with a menubar.
 exec dbus-run-session -- bspwm

@@ -6,7 +6,7 @@ choice=$(printf '%s\n' "  Power off" "  Restart" "  Cancel" \
   | rofi -dmenu -sync -i -p "" -theme "$theme") || exit 0
 run_root() {
   [ "${POWER_DRY_RUN:-0}" = 1 ] && set -- "$@" --dry-run
-  # Already root (the default DESKTOP_USER): no sudo, no password, ever.
+  # Already root (no DESKTOP_USER set): no sudo, no password, ever.
   if [ "$(id -u)" = 0 ]; then
     "$@"; [ "${POWER_DRY_RUN:-0}" = 1 ] && notify-send "Power (dry run)" "$*"
     return

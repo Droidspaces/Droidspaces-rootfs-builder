@@ -13,8 +13,8 @@ from Xlib.ext import xtest
 INNER = 12          # px inside a window edge that still counts as the edge
 FLOAT_GRIP = 28     # px strip at the top of a floating window that moves it
 MODS = (0, X.LockMask, X.Mod2Mask, X.LockMask | X.Mod2Mask)
-# Presses on a bar with Ctrl/Alt/Shift held are never intentional on a phone: Termux:X11's latching
-# CTRL key can get stuck when a window closes mid-sequence. Grab those too and release the modifiers.
+# Presses on a bar with Ctrl/Alt/Shift held are never intentional on a phone: an on-screen keyboard's
+# latching CTRL key can get stuck when a window closes mid-sequence. Grab those too and release the modifiers.
 STUCK = (X.ControlMask, X.Mod1Mask, X.ShiftMask)
 STUCK_MODS = tuple(m | base for m in STUCK for base in MODS) + tuple(X.ControlMask | X.ShiftMask | base for base in MODS)
 
