@@ -10,6 +10,7 @@ archs.json                  supported architectures -> docker platform + CI runn
 build.sh                    builds one template for one arch
 templates/<arch>/<Name>.Dockerfile
 scripts/generate_rootfs_json.py
+scripts/install-zygone      Zygone's units, helper and sound file for the desktop templates, one pinned commit
 rootfs.json                 generated, do not edit by hand
 ```
 
@@ -60,18 +61,46 @@ release with all tarballs, then regenerates and commits `rootfs.json`. The first
 build cancels the rest and blocks the release. The manual "update_json_only" input regenerates `rootfs.json` from the
 current latest release without building.
 
-## Desktop templates and the desktop user
+## Desktop templates
 
-GUI templates (`*-XFCE`, `*-bspwm`) autostart the desktop on the Termux:X11 display and run it
-as **root** unless you name a desktop user. XFCE templates read `XFCE_USER`; bspwm templates
-read `DESKTOP_USER`. Both come from `/run/droidspaces.env`, which the host app writes at start
-(CLI: pass an env file with `droidspaces --env=PATH`).
+The GUI templates (`*-XFCE`, `*-bspwm`) show their desktop on the phone's screen through
+[Zygone](https://github.com/ravindu644/zygone), on Android only. Nothing is set up inside the
+container. Install Zygone on the phone and turn on **Zygone display** for the container, as in
+[Give the container the screen](https://github.com/ravindu644/zygone/blob/main/docs/DESKTOPS.md#give-the-container-the-screen).
+The desktop then starts with the container. With the switch off the container boots with no
+desktop.
 
-### Creating the desktop user
+`scripts/install-zygone` fetches Zygone's own files into the image at build time, from the one
+Zygone commit pinned in it:
 
-Run these **inside the container**, as root.
+- **`/usr/local/bin/zygone-user`**, which the units start Xwayland, PulseAudio and the desktop
+  with: as root, or as [the desktop user](#the-desktop-user).
+- **The units** from [Zygone's XFCE page](https://github.com/ravindu644/zygone/blob/main/docs/desktops/xfce/README.md):
+  `zygone-x.service` runs Xwayland on Zygone's screen, `zygone-xfce.service` runs XFCE on it, and
+  `zygone-xfce.path` starts them when Zygone's socket appears. Zygone has no bspwm units, so the
+  bspwm templates get the same three with `zygone-bspwm` in the names, starting
+  `scripts/bspwm/bspwm-session`.
+- **Sound:** `/etc/pulse/default.pa.d/zygone.pa` plays PulseAudio into Zygone's speaker pipe. See
+  [Sound](https://github.com/ravindu644/zygone/blob/main/docs/SOUND.md).
 
-Debian / Ubuntu / Kali:
+The CPU draws the desktop (llvmpipe). `scripts/install-mesa` puts lfdevs' Mesa into the image, so
+an Adreno needs only GPU access and a drop-in from Zygone's
+[GPU](https://github.com/ravindu644/zygone/blob/main/docs/GPU.md) page, which also has
+VirGL and Mali. In a bspwm image, a drop-in written for `zygone-xfce.service` goes into
+`zygone-bspwm.service.d`.
+
+### The desktop user
+
+The desktop runs as root unless `DESKTOP_USER` names a user of the container. XFCE and bspwm
+templates read the same variable. Add `DESKTOP_USER=alice` to the container's Environment
+variables in the app and restart the container. Zygone's
+[A desktop that is not root](https://github.com/ravindu644/zygone/blob/main/docs/DESKTOPS.md#a-desktop-that-is-not-root)
+has the steps and how it works.
+
+Create the user first, **inside the container**, as root.
+
+Debian / Ubuntu / Kali - use `adduser`, which adds the Android network groups the templates set
+in `adduser.conf`. Plain `useradd` skips them and leaves the user with no network:
 
 ```sh
 adduser alice                     # home, groups and password in one step
@@ -95,24 +124,16 @@ already work without it):
 echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/11-wheel && chmod 440 /etc/sudoers.d/11-wheel
 ```
 
-### Pointing the desktop at it
-
-Set the variable in the host app's environment settings, then restart the container:
-
-```sh
-DESKTOP_USER=alice                # bspwm templates
-XFCE_USER=alice                   # XFCE templates
-```
+In a bspwm image the new home gets the theme from `/etc/skel`.
 
 The bspwm templates (`Ubuntu-24.04-bspwm`, `Arch-bspwm-Kernel-5.10-and-up`) are XFCE's package
 set with the desktop swapped for the bspwm tiling WM plus a touch-friendly Catppuccin theme
 (polybar bar + dock, rofi menus, PulseAudio Volume Control, dynamic desktops, drag-to-resize,
-a settings hub). The theme lives in
-`scripts/bspwm/bspwm-theme/` and is seeded three ways so **every** user gets it by default: a
-read-only master at `/usr/share/droidspaces/bspwm-theme`, a build-time copy into `/root` and
-`/etc/skel`, and a runtime seed in `bspwm-start` for any user created without skel. The same
-`scripts/bspwm/bspwm-theme` payload is published as a standalone importer for raw bspwm installs.
+a settings hub). The theme lives in `scripts/bspwm/bspwm-theme/`. It is kept as a read-only
+master at `/usr/share/droidspaces/bspwm-theme` and copied at build time into `/root` and
+`/etc/skel`. The same `scripts/bspwm/bspwm-theme` payload is published as a standalone importer
+for raw bspwm installs.
 
 The theme itself is init- and distro-agnostic: it picks `pacman` or `apt`, reads the top-bar
 logo from `os-release`, bundles its own fonts, and uses `poweroff`/`reboot` where there is no
-`systemctl`. The templates autostart it with a systemd unit.
+`systemctl`. The templates start it from `zygone-bspwm.service`.
