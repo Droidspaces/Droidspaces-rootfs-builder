@@ -1,0 +1,60 @@
+name: Zygone verify (temporary, do not merge)
+
+on:
+  push:
+    branches: [ci/zygone-verify]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Debian-13-XFCE, desktop: xfce }
+          - { name: Kali-Linux-XFCE, desktop: xfce }
+          - { name: Ubuntu-24.04-XFCE, desktop: xfce }
+          - { name: Ubuntu-24.04-bspwm, desktop: bspwm }
+          - { name: Arch-bspwm-Kernel-5.10-and-up, desktop: bspwm }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build rootfs
+        run: ./build.sh -a aarch64 -i "${{ matrix.name }}" -v verify
+
+      # First, so the image can be tried on a phone whatever the checks below say.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aarch64-${{ matrix.name }}
+          path: "*.tar.xz"
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Unpack
+        run: |
+          ls -lh ./*.tar.xz
+          mkdir rootfs
+          sudo tar -xJf ./*.tar.xz -C rootfs --numeric-owner
+          rm -f ./*.tar.xz
+          docker buildx rm droidspaces-builder || true
+          df -h .
+
+      - name: Static checks against Zygone 58e488c
+        run: bash .github/zygone-verify/static.sh rootfs "${{ matrix.desktop }}"
+
+      - name: Boot on a stand-in Wayland socket
+        if: always()
+        run: bash .github/zygone-verify/boot.sh rootfs "${{ matrix.desktop }}" out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.name }}
+          path: out/
+          retention-days: 1
