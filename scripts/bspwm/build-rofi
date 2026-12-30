@@ -1,0 +1,34 @@
+#!/bin/sh
+# Builds Rofi with one fix and puts it in /usr/local/bin, ahead of the distro's own.
+#
+# Rofi takes the last 32-bit visual the X server lists. Xwayland lists its GLX visuals after its own,
+# and the last of those are BGR ones that RENDER knows only without alpha. picom then has nothing to
+# blend, and what lies outside a menu's round corners turns black. No theme or picom option reaches
+# that choice, and Rofi 2.1.2 still makes it, so the fix skips the BGR visuals.
+#
+# Needs Rofi's build dependencies: the Dockerfiles run this in a stage of its own.
+set -eu
+
+VERSION=1.7.5
+SHA256=caffcf66d165cb32b748c1db7f229d6d75da58c1685eb17455f65c60e8220c8d
+
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+cd "$dir"
+curl -fsSL --retry 3 -o rofi.tar.xz \
+    "https://github.com/davatorium/rofi/releases/download/$VERSION/rofi-$VERSION.tar.xz"
+echo "$SHA256  rofi.tar.xz" | sha256sum -c -
+tar -xf rofi.tar.xz
+cd "rofi-$VERSION"
+
+sed -i 's/if ((v->bits_per_rgb_value == 8) &&/& (v->red_mask == 0xff0000) \&\&/' source/xcb.c
+# Another version can word that line differently. Fail the build then, not the corners.
+grep -q 'red_mask == 0xff0000' source/xcb.c || {
+    echo "Error: Rofi's choice of a visual changed and the fix no longer fits it" >&2
+    exit 1
+}
+
+# /usr is where the distro's Rofi keeps its themes and plugins.
+meson setup build --prefix=/usr --buildtype=release -Dcheck=disabled
+ninja -C build rofi
+install -Dm755 build/rofi /usr/local/bin/rofi

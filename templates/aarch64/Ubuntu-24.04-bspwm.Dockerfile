@@ -379,7 +379,32 @@ RUN chmod +x /usr/local/bin/install-mesa && install-mesa
 RUN apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Stage 2: Export to scratch for extraction
+# Stage 2: Rofi with round corners on Xwayland (see the script), away from the image so that no
+# compiler lands in it
+FROM customizer AS rofi
+COPY scripts/bspwm/build-rofi /usr/local/bin/build-rofi
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    bison \
+    flex \
+    gcc \
+    meson \
+    pkg-config \
+    libgdk-pixbuf-2.0-dev \
+    libpango1.0-dev \
+    libstartup-notification0-dev \
+    libxcb-cursor-dev \
+    libxcb-ewmh-dev \
+    libxcb-icccm4-dev \
+    libxcb-randr0-dev \
+    libxcb-util-dev \
+    libxcb-xinerama0-dev \
+    libxcb-xkb-dev \
+    libxkbcommon-dev \
+    libxkbcommon-x11-dev \
+    && build-rofi
+
+# Stage 3: Export to scratch for extraction
 FROM scratch AS export
 LABEL droidspaces.name="Ubuntu 24.04.04 LTS - bspwm" \
       droidspaces.distro="Ubuntu" \
@@ -388,3 +413,4 @@ LABEL droidspaces.name="Ubuntu 24.04.04 LTS - bspwm" \
 
 # Copy the entire filesystem from the customizer stage
 COPY --from=customizer / /
+COPY --from=rofi /usr/local/bin/rofi /usr/local/bin/rofi

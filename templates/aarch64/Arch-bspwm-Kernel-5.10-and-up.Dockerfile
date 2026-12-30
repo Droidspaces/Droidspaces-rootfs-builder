@@ -349,7 +349,14 @@ RUN chmod +x /usr/local/bin/install-mesa && install-mesa
 RUN pacman -Scc --noconfirm && \
     rm -rf /var/cache/pacman/pkg/*
 
-# Stage 2: Export to scratch for extraction
+# Stage 2: Rofi with round corners on Xwayland (see the script), away from the image so that no
+# compiler lands in it
+FROM customizer AS rofi
+COPY scripts/bspwm/build-rofi /usr/local/bin/build-rofi
+RUN pacman -Syu --noconfirm --needed base-devel glib2-devel meson xorgproto && \
+    build-rofi
+
+# Stage 3: Export to scratch for extraction
 FROM scratch AS export
 LABEL droidspaces.name="Arch Linux - bspwm" \
       droidspaces.distro="Arch" \
@@ -358,3 +365,4 @@ LABEL droidspaces.name="Arch Linux - bspwm" \
 
 # Copy the entire filesystem from the customizer stage
 COPY --from=customizer / /
+COPY --from=rofi /usr/local/bin/rofi /usr/local/bin/rofi
