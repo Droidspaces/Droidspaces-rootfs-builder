@@ -382,6 +382,10 @@ RUN chmod +x /usr/local/bin/install-mesa && install-mesa
 RUN apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
+# Every install makes its own SSH host keys: Kali's regenerate-ssh-host-keys.service does at boot when there are
+# none. Keep this after the last apt-get: installing or upgrading openssh-server puts the missing ones back
+RUN rm -f /etc/ssh/ssh_host_*
+
 # Stage 2: Export to scratch for extraction
 FROM scratch AS export
 LABEL droidspaces.name="Kali Linux - XFCE" \

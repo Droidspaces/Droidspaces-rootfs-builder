@@ -56,6 +56,13 @@ docker buildx build \
   -f "$DOCKERFILE" \
   .
 
+# A host key in the image would be the same for everyone who downloads it.
+if tar -tf "$TEMP_TAR" | grep -E '^(\./)?etc/(ssh/ssh_host_|dropbear/dropbear_).*key'; then
+  echo "Error: $DOCKERFILE leaves these SSH host keys in the image" >&2
+  rm -f "$TEMP_TAR"
+  exit 1
+fi
+
 echo "Compressing (xz -T0 -9)..."
 xz -T0 -9 -f "$TEMP_TAR"
 mv "${TEMP_TAR}.xz" "$FINAL_NAME"

@@ -1,0 +1,13 @@
+# openssh-server makes its host keys while the image is built, so everyone who downloads the image would have
+# the same ones. The templates delete them, and this makes new ones where the image runs. Debian's own
+# sshd-keygen.service does not: it waits for a first boot, and to systemd a rootfs with a machine-id never has one.
+[Unit]
+Description=Make the SSH host keys that are missing
+Before=ssh.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ssh-keygen -A
+
+[Install]
+WantedBy=multi-user.target ssh.service

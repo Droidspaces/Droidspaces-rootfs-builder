@@ -379,6 +379,12 @@ RUN chmod +x /usr/local/bin/install-mesa && install-mesa
 RUN apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
+# Every install makes its own SSH host keys, see the unit. Keep this after the last apt-get: installing or
+# upgrading openssh-server puts the missing ones back
+COPY scripts/ssh-host-keys.service /etc/systemd/system/ssh-host-keys.service
+RUN systemctl enable ssh-host-keys.service && \
+    rm -f /etc/ssh/ssh_host_*
+
 # Stage 2: Rofi with round corners on Xwayland (see the script), away from the image so that no
 # compiler lands in it
 FROM customizer AS rofi
