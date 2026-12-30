@@ -15,7 +15,9 @@ skip any guide that has you install it.
    usermod -aG droidspaces-gpu alice
    ```
 
-3. **Give Xwayland the driver.** As root, the first lines for both desktops, then the one for yours:
+3. **Give Xwayland the driver,** with the drop-in
+   [turnip-x.conf](https://github.com/ravindu644/zygone/blob/main/docs/gpu/turnip/turnip-x.conf). As root, the
+   first lines for both desktops, then the one for yours:
 
    ```sh
    curl -fL --create-dirs -o /etc/systemd/system/zygone-x.service.d/turnip.conf https://raw.githubusercontent.com/ravindu644/zygone/main/docs/gpu/turnip/turnip-x.conf

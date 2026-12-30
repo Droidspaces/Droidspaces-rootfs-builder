@@ -41,7 +41,10 @@ experimental fork, and XFCE on a Mali-G76 is what it was seen on. If it does not
    systemctl daemon-reload && systemctl restart zygone-bspwm
    ```
 
-The first file points the desktop's programs at that Mesa. The second keeps Xwayland itself on the CPU.
+[mali-xfce.conf](https://github.com/ravindu644/zygone/blob/main/docs/gpu/mali/mali-xfce.conf) points the
+desktop's programs at that Mesa, on bspwm too.
+[mali-x.conf](https://github.com/ravindu644/zygone/blob/main/docs/gpu/mali/mali-x.conf) keeps Xwayland itself on
+the CPU.
 
 ## Test
 

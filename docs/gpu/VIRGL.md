@@ -6,7 +6,8 @@ needs no **GPU access**.
 
 ## Turn it on
 
-In the container, as root. Run the lines for your desktop:
+It takes one drop-in, [virgl.conf](https://github.com/ravindu644/zygone/blob/main/docs/gpu/virgl/virgl.conf), for the desktop's
+service. In the container, as root, run the lines for your desktop:
 
 ```sh
 # XFCE
