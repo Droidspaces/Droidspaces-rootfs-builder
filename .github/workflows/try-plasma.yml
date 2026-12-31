@@ -1,0 +1,21 @@
+# For a branch named plasma-try, never for main: builds the Plasma Mobile image alone and publishes nothing.
+name: Try the Plasma Mobile image
+
+on:
+  push:
+    branches: [plasma-try]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./build.sh -a aarch64 -i Arch-Plasma-Mobile-Kernel-5.10-and-up -v try
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arch-Plasma-Mobile-Kernel-5.10-and-up
+          path: "*.tar.xz"
+          retention-days: 7
+          if-no-files-found: error
