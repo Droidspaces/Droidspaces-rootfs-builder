@@ -8,7 +8,7 @@
 set -eu
 
 # Every desktop template takes Zygone's files from this commit: bump this one line.
-ZYGONE_COMMIT=6e0efceef46f81775d885e820228c484b1c33a4b
+ZYGONE_COMMIT=0c4b9d85dafc1b98a9b8a75499fe44c4160af984
 DOCS="https://raw.githubusercontent.com/ravindu644/zygone/$ZYGONE_COMMIT/docs"
 
 [ $# -gt 0 ] || { echo "Usage: $0 [-x] COMMAND..." >&2; exit 1; }
