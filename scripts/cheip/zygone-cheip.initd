@@ -1,0 +1,38 @@
+#!/sbin/openrc-run
+# Cheip OS on Zygone's screen, for OpenRC. What Zygone's units do for the other desktops with systemd.
+
+name="Cheip OS on Zygone's screen"
+description="Cheip OS on Zygone's screen"
+
+# A shell that crashes at every start is given up after 5 starts in a minute, and Android's screen comes back.
+supervisor=supervise-daemon
+command=/usr/local/bin/cheip-session
+respawn_delay=1
+respawn_max=5
+respawn_period=60
+output_log=/var/log/zygone-cheip.log
+error_log=/var/log/zygone-cheip.log
+
+depend() {
+	need localmount
+	use dbus
+	after bootmisc
+}
+
+start_pre() {
+	# DESKTOP_USER, which Droidspaces writes into this file from the container's Environment variables. Without
+	# one it is the image's own user, not root: Cheip gives root to its helper alone.
+	command_user=$([ -r /run/droidspaces.env ] && . /run/droidspaces.env; printf %s "${DESKTOP_USER:-cheip}")
+	local uid home
+	uid=$(id -u "$command_user" 2>/dev/null) || {
+		eerror "DESKTOP_USER names no user of this container: $command_user"
+		return 1
+	}
+	home=$(getent passwd "$command_user" | cut -d: -f6)
+	checkpath -d -m 755 /run/user
+	checkpath -d -m 700 -o "$command_user" "/run/user/$uid"
+	# Opened as that user, and nothing starts when it can't be.
+	checkpath -f -m 644 -o "$command_user" "$output_log"
+	export HOME="$home" USER="$command_user" LOGNAME="$command_user" XDG_RUNTIME_DIR="/run/user/$uid"
+	export CHEIP_DRAW="$cheip_draw"
+}

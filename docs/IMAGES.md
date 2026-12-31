@@ -6,16 +6,16 @@ first things inside.
 
 ## Which one
 
-| Distribution | Minimal | Base | XFCE | bspwm |
-|---|---|---|---|---|
-| Alpine 3.23 | yes | yes | | |
-| Arch Linux, kernel 5.10 or newer | yes | yes | | yes |
-| Azure Linux 3.0 | yes | | | |
-| Debian 13 | yes | yes | yes | |
-| Kali Linux | yes | | yes | |
-| [OpenWrt 24.10](#openwrt) | yes | | | |
-| Ubuntu 22.04 | yes | yes | | |
-| Ubuntu 24.04 | yes | yes | yes | yes |
+| Distribution | Minimal | Base | XFCE | bspwm | Cheip OS |
+|---|---|---|---|---|---|
+| Alpine 3.23 | yes | yes | | | yes |
+| Arch Linux, kernel 5.10 or newer | yes | yes | | yes | |
+| Azure Linux 3.0 | yes | | | | |
+| Debian 13 | yes | yes | yes | | |
+| Kali Linux | yes | | yes | | |
+| [OpenWrt 24.10](#openwrt) | yes | | | | |
+| Ubuntu 22.04 | yes | yes | | | |
+| Ubuntu 24.04 | yes | yes | yes | yes | |
 
 - **Minimal:** a small system with network tools, `sudo` and an SSH server.
 - **Base:** compilers, Python and Docker as well. Docker starts with the container, except on Arch:
@@ -23,6 +23,8 @@ first things inside.
 - **XFCE:** what Base has, plus the XFCE desktop and Firefox.
 - **bspwm:** a touch desktop with tiled windows, without the compilers and Docker. See
   [The bspwm desktop](BSPWM.md).
+- **Cheip OS:** a phone interface, with a lock screen, a home screen and its own keyboard. See
+  [Cheip OS](CHEIP.md).
 
 All of them are for 64-bit ARM (`aarch64`). OpenWrt is there for 32-bit ARM (`armhf`) too. The app shows only
 what fits the phone.

@@ -6,6 +6,7 @@
 #
 #   install-zygone xfce     XFCE, as Zygone's docs/desktops/xfce/README.md sets it up
 #   install-zygone bspwm    the same units under bspwm's name, starting bspwm-session in place of XFCE
+#   install-zygone cheip    the sound alone: Cheip OS has a service of its own, scripts/cheip/zygone-cheip.initd
 set -eu
 
 # Every desktop template takes Zygone's files from this commit: bump this one line.
@@ -13,12 +14,15 @@ ZYGONE_COMMIT=bd8cc77b296b2f97630fb4ec8c6636c44658e9a6
 DOCS="https://raw.githubusercontent.com/ravindu644/zygone/$ZYGONE_COMMIT/docs"
 
 case "${1:-}" in
-    xfce|bspwm) desktop=$1 ;;
-    *) echo "Usage: $0 xfce|bspwm" >&2; exit 1 ;;
+    xfce|bspwm|cheip) desktop=$1 ;;
+    *) echo "Usage: $0 xfce|bspwm|cheip" >&2; exit 1 ;;
 esac
 
 # One 503 from GitHub must not fail a build, and with it the whole release.
 fetch() { curl -fsSL --retry 3 --create-dirs -o "$2" "$DOCS/$1"; }
+
+fetch sound/pulseaudio/zygone.pa /etc/pulse/default.pa.d/zygone.pa
+[ "$desktop" != cheip ] || exit 0
 
 # zygone-user drops to DESKTOP_USER with these. Without them the desktop fails on the phone, so
 # stop the build here.
@@ -27,7 +31,6 @@ command -v setpriv >/dev/null && command -v getent >/dev/null || {
     exit 1
 }
 
-fetch sound/pulseaudio/zygone.pa /etc/pulse/default.pa.d/zygone.pa
 fetch desktops/zygone-user /usr/local/bin/zygone-user
 chmod 755 /usr/local/bin/zygone-user
 cd /etc/systemd/system

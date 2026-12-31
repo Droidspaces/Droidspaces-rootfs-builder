@@ -1,0 +1,44 @@
+#!/bin/sh
+# Builds Cheip OS' shell as a window and puts what the image takes from Cheip OS into /out.
+#
+# The shell in Cheip OS' own packages draws straight on the screen and reads the touchscreen itself, and on a phone
+# both are Android's. Its source can also open a window, for work on a computer. zygone.patch makes that one fit to
+# live in: touch and the volume keys come from the window, and the screen's light, the LEDs and Cheip's updates are
+# left alone.
+#
+# None of Cheip's services come along. They set the phone's clocks, charger, memory and Wi-Fi chip, which is right on
+# a phone that Cheip OS owns.
+#
+# Needs a newer Rust than Alpine 3.23 has: the Dockerfile runs this in a stage of its own.
+set -eu
+
+# zygone.patch is made for this commit. For a newer one, change both.
+CHEIP_COMMIT=4a2dca99aad1bf1012f54ab6e7fddde51415305d
+
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+git clone -q https://github.com/cheipstudio-cmyk/cheip-os "$dir"
+cd "$dir"
+git checkout -q "$CHEIP_COMMIT"
+git apply "$1"
+
+# musl's Rust links everything into the program unless told not to, and GStreamer has to load its plugins.
+export RUSTFLAGS="-C target-feature=-crt-static"
+# The generated code of the interface compiles for very long at Cheip's own settings. The drawing is done by its
+# libraries, which stay at the highest level. It still takes 9 GB of memory.
+export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+cd shell
+cargo build --release --locked --no-default-features --features desktop --bin cheip-shell \
+    --config 'profile.release.package.cheip-shell.opt-level=1'
+cd ..
+
+install -Dm755 shell/target/release/cheip-shell /out/usr/bin/cheip-shell
+# The browser, and the shell's own dialog for the apps that open and save files.
+install -Dm755 system/cheip-web/cheip-web /out/usr/bin/cheip-web
+install -Dm755 system/portal/cheip-portal /out/usr/libexec/cheip/cheip-portal
+install -Dm644 -t /out/usr/share/xdg-desktop-portal/portals system/portal/cheip.portal
+install -Dm644 -t /out/usr/share/xdg-desktop-portal system/portal/cheip-portals.conf
+install -Dm644 -t /out/usr/share/dbus-1/services system/portal/org.freedesktop.impl.portal.desktop.cheip.service
+# The Store's pictures of Cheip's own apps.
+install -Dm644 -t /out/usr/share/cheip/shots system/shots/*.jpg
+install -Dm644 LICENSE /out/usr/share/licenses/cheip-os/LICENSE

@@ -69,4 +69,4 @@ is into `/root` and `/etc/skel` when the image is built, and an untouched copy s
 
 ---
 
-Previous: [GPU](GPU.md) | Next: [Adding an image](BUILDING.md)
+Previous: [GPU](GPU.md) | Next: [Cheip OS](CHEIP.md)

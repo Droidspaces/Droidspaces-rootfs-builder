@@ -1,7 +1,9 @@
 # GPU
 
-The desktop images draw with the CPU at first. That is fine for the desktop itself and slow for 3D. This page
+The XFCE and bspwm images draw with the CPU at first. That is fine for the desktop itself and slow for 3D. This page
 finds the right way to your phone's GPU.
+
+Cheip OS draws with VirGL from the start, and has [a setting of its own](CHEIP.md#who-draws-it).
 
 ## Which GPU the phone has
 

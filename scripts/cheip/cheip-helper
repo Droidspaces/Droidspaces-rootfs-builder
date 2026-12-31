@@ -1,0 +1,51 @@
+#!/bin/sh
+# What Cheip OS' shell may do as root, through doas. Cheip's own helper is made for a phone that belongs to it:
+# it sets the CPU's clocks, the swap, the charger, the Wi-Fi chip and the time. In a container with hardware access
+# those are Android's, so this one knows only what stays inside, and says no to the rest.
+set -eu
+
+case "${1:-}" in
+    power)
+        # Through init, which ends the container. Never with -f, which asks the kernel.
+        case "${2:-}" in
+            off) poweroff ;;
+            reboot) reboot ;;
+            *) exit 2 ;;
+        esac
+        ;;
+    tz)
+        case "${2:-}" in ''|/*|*..*) exit 2 ;; esac
+        [ -f "/usr/share/zoneinfo/$2" ] || exit 2
+        ln -sf "/usr/share/zoneinfo/$2" /etc/localtime
+        echo "$2" > /etc/timezone
+        ;;
+    time)
+        # The clock is the phone's. The first start asks for the time all the same, and offers the right one.
+        want=$(date -d "${2:-}" +%s)
+        off=$(($(date +%s) - want))
+        [ "$off" -gt -120 ] && [ "$off" -lt 120 ]
+        ;;
+    linux)
+        # The Store's Linux apps, from Alpine. The list is Cheip's, in shell/src/linux_apps.rs. The shell reads the
+        # progress file.
+        case "${3:-}" in
+            amberol|foliate|tuba|dialect|gnome-text-editor|gnome-console|gnome-chess|loupe|gnome-weather) ;;
+            gnome-sudoku|gnome-mines|warp|flare|dino|komikku|solanum|gnome-sound-recorder) ;;
+            *) exit 2 ;;
+        esac
+        run=/run/cheip-linux-$3
+        case "${2:-}" in
+            add)
+                needs=
+                # Dialect does not say that it needs this one, and stops without it.
+                [ "$3" = dialect ] && needs=libspelling
+                apk add -U --progress-fd 3 "$3" $needs 3> "$run.progress" > "$run.log" 2>&1
+                ;;
+            del) apk del "$3" > "$run.log" 2>&1 ;;
+            *) exit 2 ;;
+        esac
+        ;;
+    *)
+        exit 1
+        ;;
+esac

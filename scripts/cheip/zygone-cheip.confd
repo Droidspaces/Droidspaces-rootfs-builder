@@ -1,0 +1,4 @@
+# Who draws Cheip OS. After a change: rc-service zygone-cheip restart
+#   virgl   the phone's GPU, through Zygone
+#   cpu     the CPU, with the shell's own renderer and without its animations
+cheip_draw=virgl

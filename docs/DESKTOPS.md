@@ -1,6 +1,6 @@
 # Desktop images
 
-The XFCE and bspwm images show their desktop on the phone's own screen, through
+The XFCE, bspwm and Cheip OS images show their desktop on the phone's own screen, through
 [Zygone](https://github.com/ravindu644/zygone). There is nothing to install or set up in the container.
 
 ## Turn it on
@@ -18,8 +18,8 @@ With the switch off, or on a Linux host, the container boots as usual, with no d
 
 Next:
 
-- **It runs as root.** [Users](USERS.md#boot-the-desktop-as-that-user) puts it on a user of your own.
-- **The CPU draws it.** [GPU](GPU.md) has the way to the phone's GPU.
+- **It runs as root,** except Cheip OS. [Users](USERS.md#boot-the-desktop-as-that-user) puts it on a user of your own.
+- **The CPU draws it,** except Cheip OS. [GPU](GPU.md) has the way to the phone's GPU.
 - **Touch, mouse, keyboard, rotation and size** are Zygone's: see its
   [Touch, mouse and keyboard](https://github.com/ravindu644/zygone/blob/main/docs/INPUT.md).
 
@@ -33,12 +33,15 @@ Next:
 |---|---|---|
 | `Debian-13-XFCE`, `Kali-Linux-XFCE`, `Ubuntu-24.04-XFCE` | XFCE | `zygone-xfce` |
 | `Arch-bspwm-Kernel-5.10-and-up`, `Ubuntu-24.04-bspwm` | [bspwm](BSPWM.md) | `zygone-bspwm` |
+| `Alpine-Cheip-OS` | [Cheip OS](CHEIP.md) | `zygone-cheip` |
 
-Debian XFCE and Arch bspwm ran on a phone in December 2026. The other three are built from the same parts and
-were not tried on one yet. If you run one,
+Debian XFCE and Arch bspwm ran on a phone in December 2026. The other XFCE and bspwm images are built from the
+same parts and were not tried on one yet, and neither was Cheip OS. If you run one,
 [say how it went](https://github.com/Droidspaces/Droidspaces-rootfs-builder/issues).
 
 ## The services
+
+These are the systemd ones, for XFCE and bspwm. Cheip OS has [one for OpenRC](CHEIP.md#the-service).
 
 - **`zygone-xfce` or `zygone-bspwm`** runs the desktop and starts PulseAudio.
 - **`zygone-x`** runs Xwayland for it, the X server on Zygone's screen. The two start and stop together.

@@ -49,7 +49,8 @@ off** work without a password, and with `sudo` the last file wins.
 
 ## Boot the desktop as that user
 
-XFCE and bspwm both run as root until you name someone else.
+XFCE and bspwm both run as root until you name someone else. Cheip OS has a user already, and yours needs
+[one more group](CHEIP.md#its-user) there.
 
 1. **Create the user,** as [above](#create-a-user). For [Turnip](gpu/TURNIP.md) or [Mali](gpu/MALI.md) it
    needs one more group, which is there once the container has **GPU access**:

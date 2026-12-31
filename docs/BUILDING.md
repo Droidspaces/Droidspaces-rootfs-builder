@@ -71,8 +71,9 @@ A plain distribution needs a few changes before it runs well on Android, and eve
 
 | Script | What it does in the image |
 |---|---|
-| [`install-zygone`](../scripts/install-zygone) | Fetches Zygone's units, its `zygone-user` helper and the sound file, and enables the desktop. `xfce` or `bspwm` says which. |
+| [`install-zygone`](../scripts/install-zygone) | Fetches Zygone's units, its `zygone-user` helper and the sound file, and enables the desktop. `xfce` or `bspwm` says which. `cheip` takes the sound file alone. |
 | [`install-mesa`](../scripts/install-mesa) | Installs lfdevs' newest Mesa and puts it on hold. For Ubuntu 24.04, Debian 13, Kali and Arch, on `aarch64` only. |
+| [`build-cheip`](../scripts/cheip/build-cheip) | Builds [Cheip OS](CHEIP.md#for-developers) in a stage of its own, so that no compiler lands in the image. |
 
 `install-zygone` takes every file from one Zygone commit, `ZYGONE_COMMIT` at its top. To follow a newer
 Zygone, change that one line. Zygone has no units for bspwm, so the script rewrites the XFCE ones, and stops
@@ -86,4 +87,4 @@ app knows those two, `aarch64` and `armhf`, and shows nothing for any other.
 
 ---
 
-Previous: [The bspwm desktop](BSPWM.md) | Next: [Releases](RELEASES.md)
+Previous: [Cheip OS](CHEIP.md) | Next: [Releases](RELEASES.md)

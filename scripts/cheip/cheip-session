@@ -1,0 +1,28 @@
+#!/bin/sh
+# Cheip OS' shell as a window on Zygone's screen. zygone-cheip starts it, as the desktop's user.
+# Cheip's own cheip-session is for a phone that belongs to it: it picks a DRM backend and waits for Android.
+export WAYLAND_DISPLAY=/run/zygone/wayland-0
+# There from the start when Zygone runs, and as soon as it is started otherwise.
+until [ -S "$WAYLAND_DISPLAY" ]; do sleep 2; done
+
+# Who draws, from /etc/conf.d/zygone-cheip.
+if [ "$CHEIP_DRAW" = cpu ]; then
+    export SLINT_BACKEND=winit-software
+else
+    export SLINT_BACKEND=winit-femtovg GALLIUM_DRIVER=virpipe VTEST_SOCKET_NAME=/run/zygone/virgl
+fi
+
+# Where the terminal of its Store opens.
+cd
+
+# From here on as Cheip's own session does it: a session bus, no accessibility bus, Cheip's file picker for the
+# apps, and a keyring that is open, or the messengers in the Store stop at their start.
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus" NO_AT_BRIDGE=1 GTK_A11Y=none XDG_CURRENT_DESKTOP=cheip
+if ! dbus-send --session --dest=org.freedesktop.DBus / org.freedesktop.DBus.Peer.Ping 2>/dev/null; then
+    rm -f "$XDG_RUNTIME_DIR/bus"
+    dbus-daemon --session --fork --nopidfile --address="$DBUS_SESSION_BUS_ADDRESS"
+    printf '' | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1
+fi
+pulseaudio --check || pulseaudio --daemonize=yes --exit-idle-time=-1
+
+exec cheip-shell

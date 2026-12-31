@@ -1,0 +1,244 @@
+diff --git a/shell/Cargo.lock b/shell/Cargo.lock
+index a41ce46..fa2b29d 100644
+--- a/shell/Cargo.lock
++++ b/shell/Cargo.lock
+@@ -5766,6 +5766,7 @@ dependencies = [
+  "const-field-offset",
+  "i-slint-backend-linuxkms",
+  "i-slint-backend-selector",
++ "i-slint-backend-winit",
+  "i-slint-common",
+  "i-slint-core",
+  "i-slint-core-macros",
+diff --git a/shell/Cargo.toml b/shell/Cargo.toml
+index 9cf2a06..bf5d231 100644
+--- a/shell/Cargo.toml
++++ b/shell/Cargo.toml
+@@ -31,7 +31,7 @@ required-features = ["native"]
+ [features]
+ default = ["desktop"]
+ # Sviluppo su PC: finestra 360x640
+-desktop = ["native", "slint/backend-winit", "slint/renderer-femtovg", "slint/renderer-software", "slint/software-renderer-path"]
++desktop = ["native", "slint/backend-winit", "slint/unstable-winit-030", "slint/renderer-femtovg", "slint/renderer-software", "slint/software-renderer-path"]
+ # Telefono: DRM/KMS diretto, niente compositor. GLES con freedreno, software su simpledrm
+ device = [
+     "native",
+diff --git a/shell/src/controller.rs b/shell/src/controller.rs
+index bbabedb..a4503a3 100644
+--- a/shell/src/controller.rs
++++ b/shell/src/controller.rs
+@@ -2966,6 +2966,9 @@ pub fn display_size_picked(ui: &AppWindow, i: i32) {
+         let _ = std::fs::create_dir_all(d);
+     }
+     let _ = std::fs::write(&f, i.clamp(0, 2).to_string());
++    #[cfg(feature = "desktop")]
++    return crate::window::refit(ui);
++    #[allow(unreachable_code)]
+     let live = shared().and_then(|s| s.try_borrow().ok().map(|s| s.live)).unwrap_or(false);
+     if live {
+         toast(ui, "The screen comes back in a moment with the new size");
+diff --git a/shell/src/ctl_wl.rs b/shell/src/ctl_wl.rs
+index da45b6d..ab0bc28 100644
+--- a/shell/src/ctl_wl.rs
++++ b/shell/src/ctl_wl.rs
+@@ -232,6 +232,9 @@ pub fn app_command(prog: &str) -> std::process::Command {
+         .arg(format!("echo {APP_OOM_SCORE_ADJ} > /proc/self/oom_score_adj 2>/dev/null; exec \"$@\""))
+         .arg("sh")
+         .arg(prog);
++    // Zygone's VirGL is for the shell alone: the browser's sandbox does not reach its socket, and the page
++    // stays empty. What an app draws comes here through shared memory either way
++    c.env_remove("GALLIUM_DRIVER").env_remove("VTEST_SOCKET_NAME");
+     c
+ }
+ 
+@@ -2005,7 +2008,7 @@ fn new_touch(x: f32, y: f32) -> Option<i32> {
+ }
+ 
+ #[cfg_attr(not(feature = "device"), allow(dead_code))]
+-fn touch_hook(kind: i32, slot: i32, x: f32, y: f32, time: u32) {
++pub(crate) fn touch_hook(kind: i32, slot: i32, x: f32, y: f32, time: u32) {
+     HOOK_ALIVE.with(|h| h.set(true));
+     if kind == 3 {
+         // both fingers of a pinch go to the app in one step (the last finger
+diff --git a/shell/src/lib.rs b/shell/src/lib.rs
+index 8e6f3a7..147bbc3 100644
+--- a/shell/src/lib.rs
++++ b/shell/src/lib.rs
+@@ -121,6 +121,8 @@ pub mod sensorproxy;
+ pub mod system;
+ pub mod update;
+ pub mod web;
++#[cfg(feature = "desktop")]
++pub mod window;
+ #[cfg(feature = "native")]
+ pub mod wl;
+ pub mod demo;
+diff --git a/shell/src/main.rs b/shell/src/main.rs
+index 68043a6..608f9ed 100644
+--- a/shell/src/main.rs
++++ b/shell/src/main.rs
+@@ -58,7 +58,10 @@ fn main() -> Result<(), slint::PlatformError> {
+     let store = Store::open(Store::data_dir());
+     let _state = controller::wire(&ui, store, chrono::Local::now().naive_local(), true);
+     let _timers = controller::start_timers(&ui, &_state);
++    #[cfg(feature = "desktop")]
++    cheip_shell::window::listen(&ui);
+     // Tasti volume e accensione dal kernel
++    #[cfg(not(feature = "desktop"))]
+     cheip_shell::keys::listen(|k| {
+         let _ = slint::invoke_from_event_loop(move || controller::on_key(k));
+     });
+diff --git a/shell/src/system.rs b/shell/src/system.rs
+index 77968c8..ebda01b 100644
+--- a/shell/src/system.rs
++++ b/shell/src/system.rs
+@@ -10,6 +10,10 @@ fn read_trim(p: impl AsRef<Path>) -> Option<String> {
+ }
+ 
+ fn class_dirs(class: &str) -> Vec<PathBuf> {
++    // in a window, the screen's light and the LEDs belong to the system below
++    if cfg!(feature = "desktop") && matches!(class, "backlight" | "leds") {
++        return Vec::new();
++    }
+     let mut v: Vec<PathBuf> = fs::read_dir(format!("/sys/class/{class}"))
+         .map(|it| it.filter_map(|e| e.ok().map(|e| e.path())).collect())
+         .unwrap_or_default();
+@@ -651,6 +655,10 @@ pub fn kernel() -> String {
+ 
+ /// A real sound card (not just the dummy/none): /proc/asound/cards lists it
+ pub fn has_audio() -> bool {
++    // a sound server may play through no card of this system
++    if cfg!(feature = "desktop") {
++        return true;
++    }
+     fs::read_to_string("/proc/asound/cards").map(|c| c.lines().any(|l| l.contains('[') && !l.contains("Dummy"))).unwrap_or(false)
+ }
+ 
+@@ -684,6 +692,10 @@ fn backlight_dir() -> Option<PathBuf> {
+ }
+ 
+ pub fn brightness() -> Option<f32> {
++    // the slider darkens the shell's own picture then, from the light the screen has
++    if cfg!(feature = "desktop") {
++        return Some(1.0);
++    }
+     let d = backlight_dir()?;
+     let cur: f32 = read_trim(d.join("brightness"))?.parse().ok()?;
+     let max: f32 = read_trim(d.join("max_brightness"))?.parse().ok()?;
+diff --git a/shell/src/update.rs b/shell/src/update.rs
+index 28f4c33..a5f2009 100644
+--- a/shell/src/update.rs
++++ b/shell/src/update.rs
+@@ -82,6 +82,10 @@ pub fn is_newer(remote: &str, local: &str) -> bool {
+ 
+ /// Il telefono è tra quelli supportati dal manifest?
+ pub fn supports_device(m: &Manifest) -> bool {
++    // the update brings the phone's own build: a windowed shell is updated by whoever built it
++    if cfg!(feature = "desktop") {
++        return false;
++    }
+     if m.devices.is_empty() {
+         return true;
+     }
+diff --git a/shell/src/window.rs b/shell/src/window.rs
+new file mode 100644
+index 0000000..739a3a1
+--- /dev/null
++++ b/shell/src/window.rs
+@@ -0,0 +1,96 @@
++//! The shell as a window of another Wayland compositor (feature `desktop`). On the phone build the touchscreen,
++//! the keys and the screen are the shell's own, read from evdev and sysfs. Here they belong to the compositor,
++//! so what the shell needs to know of them comes from its window.
++
++use crate::{controller, ctl_wl, keys, AppWindow, Shell};
++use slint::winit_030::winit::event::{ElementState, TouchPhase, WindowEvent};
++use slint::winit_030::winit::keyboard::{KeyCode, PhysicalKey};
++use slint::winit_030::{EventResult, WinitWindowAccessor};
++use slint::ComponentHandle;
++
++pub fn listen(ui: &AppWindow) {
++    // no title bar, and all of the screen
++    ui.window().set_fullscreen(true);
++    keys::touch_activity();
++    let weak = ui.as_weak();
++    // the finger that woke the screen: it presses nothing
++    let mut waking = None;
++    ui.window().on_winit_window_event(move |win, ev| {
++        let asleep = weak.upgrade().is_some_and(|ui| ui.global::<Shell>().get_screen_off());
++        match ev {
++            // before Slint lays the interface out for the new size
++            WindowEvent::Resized(size) => fit(win, size.width, size.height),
++            WindowEvent::Touch(t) => {
++                keys::touch_activity();
++                if asleep && t.phase == TouchPhase::Started && waking.is_none() {
++                    waking = Some(t.id);
++                    key(keys::Key::Power);
++                }
++                if waking.is_some() {
++                    if waking == Some(t.id) && matches!(t.phase, TouchPhase::Ended | TouchPhase::Cancelled) {
++                        waking = None;
++                    }
++                    return EventResult::PreventDefault;
++                }
++                // outside apps get every finger, not only the first
++                let kind = match t.phase {
++                    TouchPhase::Started => 0,
++                    TouchPhase::Moved => 1,
++                    TouchPhase::Ended | TouchPhase::Cancelled => 2,
++                };
++                let at = t.location.to_logical::<f32>(win.scale_factor() as f64);
++                ctl_wl::touch_hook(kind, t.id as i32, at.x, at.y, crate::wl::now_ms());
++                ctl_wl::touch_hook(3, 0, 0.0, 0.0, 0);
++            }
++            WindowEvent::CursorMoved { .. } | WindowEvent::MouseWheel { .. } => keys::touch_activity(),
++            WindowEvent::MouseInput { state, .. } => {
++                keys::touch_activity();
++                if asleep {
++                    if *state == ElementState::Pressed {
++                        key(keys::Key::Power);
++                    }
++                    return EventResult::PreventDefault;
++                }
++            }
++            WindowEvent::KeyboardInput { event, .. } => {
++                keys::touch_activity();
++                let k = match event.physical_key {
++                    PhysicalKey::Code(KeyCode::AudioVolumeUp) => keys::Key::VolumeUp,
++                    PhysicalKey::Code(KeyCode::AudioVolumeDown) => keys::Key::VolumeDown,
++                    PhysicalKey::Code(KeyCode::Power) => keys::Key::Power,
++                    _ => return EventResult::Propagate,
++                };
++                if event.state == ElementState::Pressed && !(event.repeat && k == keys::Key::Power) {
++                    key(k);
++                }
++                return EventResult::PreventDefault;
++            }
++            _ => {}
++        }
++        EventResult::Propagate
++    });
++}
++
++/// 360 points across the short side, as designed: on the phone the session takes that from the DRM connector.
++/// The display size of Settings is a step from there
++fn fit(win: &slint::Window, w: u32, h: u32) {
++    let step = std::fs::read_to_string(controller::display_size_file()).ok().and_then(|t| t.trim().parse::<usize>().ok()).unwrap_or(1).min(2);
++    let scale = w.min(h) as f32 / 360.0 * [0.875f32, 1.0, 1.08][step];
++    // a window that is still nothing would divide by it
++    if scale >= 0.5 && (scale - win.scale_factor()).abs() > 0.001 {
++        win.dispatch_event(slint::platform::WindowEvent::ScaleFactorChanged { scale_factor: scale });
++    }
++}
++
++/// A new display size, at once: a window needs no restart for it
++pub fn refit(ui: &AppWindow) {
++    let win = ui.window();
++    let size = win.size();
++    fit(win, size.width, size.height);
++    win.dispatch_event(slint::platform::WindowEvent::Resized { size: size.to_logical(win.scale_factor()) });
++}
++
++/// After this event, not inside it: a key can draw, and close windows
++fn key(k: keys::Key) {
++    let _ = slint::invoke_from_event_loop(move || controller::on_key(k));
++}

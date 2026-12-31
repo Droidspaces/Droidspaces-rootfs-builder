@@ -9,7 +9,7 @@ Actions builds and publishes them all, every week.
 
 - **They boot on a phone as they are.** Networking, `iptables`, `udev` and the logs are set up for Android, so
   there is nothing to repair after the install.
-- **A desktop on the phone's own screen.** The XFCE and bspwm images come up on
+- **A desktop on the phone's own screen.** The XFCE, bspwm and Cheip OS images come up on
   [Zygone](https://github.com/ravindu644/zygone) with sound, once its switch is on.
 - **The GPU, when you want it.** [VirGL](docs/gpu/VIRGL.md) for a Mali or an Adreno, and
   [Turnip](docs/gpu/TURNIP.md) for an Adreno, are one small file each. The Mesa they need is in the desktop
@@ -37,7 +37,7 @@ To build one, with Docker, `jq` and `xz` installed:
 
 ## The desktop user
 
-A desktop runs as root until you name another user. In short: create the user in the container, add
+XFCE and bspwm run as root until you name another user. In short: create the user in the container, add
 `DESKTOP_USER=alice` to the container's **Environment variables** in the app, and restart the container.
 [Users](docs/USERS.md#boot-the-desktop-as-that-user) has each step.
 
@@ -51,14 +51,17 @@ A desktop runs as root until you name another user. In short: create the user in
 |------|----------------|
 | [Images](docs/IMAGES.md) | Which images there are, how to get one, and the first steps inside: passwords, SSH, OpenWrt. |
 | [Users](docs/USERS.md) | A user of your own, `sudo`, and booting the desktop as that user. |
-| [Desktop images](docs/DESKTOPS.md) | XFCE and bspwm on the phone's screen, their services, and what the app's environment variables reach. |
+| [Desktop images](docs/DESKTOPS.md) | XFCE, bspwm and Cheip OS on the phone's screen, their services, and what the app's environment variables reach. |
 | [GPU](docs/GPU.md) | Who draws the desktop, and the way to the phone's GPU: VirGL, Turnip or Mali. |
 | [The bspwm desktop](docs/BSPWM.md) | The touch desktop's bars, gestures and settings, and how to restore it. |
+| [Cheip OS](docs/CHEIP.md) | The phone interface on Alpine: what works in a container, who draws it, its service and user. |
 | [Adding an image](docs/BUILDING.md) | Building on your computer, a new distribution, its labels, a new architecture. |
 | [Releases](docs/RELEASES.md) | What GitHub Actions does on a push and every week, `rootfs.json`, and the cleanup. |
 
 ## Credits
 
+- [Cheip OS](https://github.com/cheipstudio-cmyk/cheip-os) by cheipstudio-cmyk, the phone interface of the Alpine
+  image, under the GPL 3.0 and built here with [a patch](scripts/cheip/zygone.patch).
 - [mesa-for-android-container](https://github.com/lfdevs/mesa-for-android-container) by lfdevs, the Mesa in
   the desktop images.
 - [Catppuccin](https://github.com/catppuccin/catppuccin), whose Mocha colors and GTK theme the bspwm desktop
