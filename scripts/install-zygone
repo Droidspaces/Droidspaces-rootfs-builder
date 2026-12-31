@@ -9,7 +9,7 @@
 set -eu
 
 # Every desktop template takes Zygone's files from this commit: bump this one line.
-ZYGONE_COMMIT=7eb54b00bed5a51167cfa611aa214cd8ea5ed5af
+ZYGONE_COMMIT=bd8cc77b296b2f97630fb4ec8c6636c44658e9a6
 DOCS="https://raw.githubusercontent.com/ravindu644/zygone/$ZYGONE_COMMIT/docs"
 
 case "${1:-}" in
