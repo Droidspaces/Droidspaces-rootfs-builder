@@ -142,6 +142,24 @@ cat > /etc/xdg/plasmamobilerc << EOF
 [QuickSettings]
 enabledQuickSettings=$q.settingsapp,$q.audio,$q.darkmode,$q.donotdisturb,$q.screenshot,$q.powermenu,$q.keyboardtoggle,$q.battery,$q.autohidepanels,$q.docked
 disabledQuickSettings=$q.wifi,$q.mobiledata,$q.bluetooth,$q.airplanemode,$q.hotspot,$q.flashlight,$q.screenrotation,$q.record,$q.nightcolor,$q.caffeine,$q.waydroid,$q.kscreenosd
+
+[Device]
+device=droidspaces
+EOF
+
+# Where the status bar's clock and icons go, in Plasma Mobile's own file for that. Without it a phone's round corners cut
+# them off. No package owns the file, so an upgrade leaves it alone.
+cat > /usr/share/plasma-mobile-device-presets/droidspaces.conf << 'EOF'
+# For a phone with round corners and a camera notch. At Zygone's scale of 200%, 1 here is 2 pixels of the panel.
+[Device]
+name=Droidspaces
+
+[Panels][Top]
+# As deep as the notch. The clock and the icons are in the middle of it
+statusBarHeight=40
+# To the clock and to the icons, on top of Plasma's own 12
+leftPadding=16
+rightPadding=16
 EOF
 cat > /etc/xdg/kdeglobals << 'EOF'
 [KDE Control Module Restrictions]
