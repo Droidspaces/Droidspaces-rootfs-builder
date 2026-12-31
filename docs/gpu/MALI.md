@@ -27,24 +27,10 @@ experimental fork, and XFCE on a Mali-G76 is what it was seen on. If it does not
    ```
 
    Everything lands in `/opt/panfrost-kbase`. The image's own Mesa stays as it is.
-5. **Add the settings.** As root, run the lines for your desktop:
+5. **[Add](../GPU.md#turn-it-on)** `DESKTOP_GPU=mali` to the container's **Environment variables** in the app, and restart
+   it.
 
-   ```sh
-   # XFCE
-   curl -fL --create-dirs -o /etc/systemd/system/zygone-xfce.service.d/mali.conf https://raw.githubusercontent.com/ravindu644/zygone/main/docs/gpu/mali/mali-xfce.conf
-   curl -fL --create-dirs -o /etc/systemd/system/zygone-x.service.d/mali-x.conf https://raw.githubusercontent.com/ravindu644/zygone/main/docs/gpu/mali/mali-x.conf
-   systemctl daemon-reload && systemctl restart zygone-xfce
-
-   # bspwm
-   curl -fL --create-dirs -o /etc/systemd/system/zygone-bspwm.service.d/mali.conf https://raw.githubusercontent.com/ravindu644/zygone/main/docs/gpu/mali/mali-xfce.conf
-   curl -fL --create-dirs -o /etc/systemd/system/zygone-x.service.d/mali-x.conf https://raw.githubusercontent.com/ravindu644/zygone/main/docs/gpu/mali/mali-x.conf
-   systemctl daemon-reload && systemctl restart zygone-bspwm
-   ```
-
-[mali-xfce.conf](https://github.com/ravindu644/zygone/blob/main/docs/gpu/mali/mali-xfce.conf) points the
-desktop's programs at that Mesa, on bspwm too.
-[mali-x.conf](https://github.com/ravindu644/zygone/blob/main/docs/gpu/mali/mali-x.conf) keeps Xwayland itself on
-the CPU.
+The desktop's programs then draw with that Mesa. Xwayland itself stays on the CPU.
 
 ## Test
 

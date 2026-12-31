@@ -1,21 +1,9 @@
 #!/bin/sh
-# Droidspaces: the bspwm session. zygone-bspwm.service runs it on Xwayland's display, as root or
-# as DESKTOP_USER, and owns the lifecycle.
-export HOME="${HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}"
-export USER="${USER:-$(id -un)}"
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+# Droidspaces: the bspwm session. zygone-desktop runs it on an Xwayland of its own, as root or as DESKTOP_USER,
+# with a session bus.
 export LANG="${LANG:-en_US.UTF-8}"
 export XDG_CURRENT_DESKTOP=bspwm
 export GTK_THEME=catppuccin-mocha-lavender-standard+default
 export _JAVA_AWT_WM_NONREPARENTING=1
 export TERMINAL=xfce4-terminal
-
-if ! xdpyinfo >/dev/null 2>&1; then
-    echo "No X server on $DISPLAY" >&2
-    exit 1
-fi
-# dbus-run-session, not dbus-launch: its bus does not hang on the X connection. A bus that
-# dies leaves DBUS_SESSION_BUS_ADDRESS pointing at a dead socket, which breaks dunst
-# notifications, and on Xfce 4.20 xfce4-terminal (which reads its settings from xfconf over
-# the session bus) falls back to an unthemed black window with a menubar.
-exec dbus-run-session -- bspwm
+exec bspwm

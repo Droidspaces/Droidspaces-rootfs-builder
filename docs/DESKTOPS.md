@@ -19,7 +19,7 @@ With the switch off, or on a Linux host, the container boots as usual, with no d
 Next:
 
 - **It runs as root.** [Users](USERS.md#boot-the-desktop-as-that-user) puts it on a user of your own.
-- **The CPU draws it.** [GPU](GPU.md) has the way to the phone's GPU.
+- **The CPU draws it.** [GPU](GPU.md) has the one line that puts it on the phone's GPU.
 - **Touch, mouse, keyboard, rotation and size** are Zygone's: see its
   [Touch, mouse and keyboard](https://github.com/ravindu644/zygone/blob/main/docs/INPUT.md).
 
@@ -29,46 +29,43 @@ Next:
 
 ## The images
 
-| Image | Desktop | Its service |
-|---|---|---|
-| `Debian-13-XFCE`, `Kali-Linux-XFCE`, `Ubuntu-24.04-XFCE` | XFCE | `zygone-xfce` |
-| `Arch-bspwm-Kernel-5.10-and-up`, `Ubuntu-24.04-bspwm` | [bspwm](BSPWM.md) | `zygone-bspwm` |
+| Image | Desktop |
+|---|---|
+| `Debian-13-XFCE`, `Kali-Linux-XFCE`, `Ubuntu-24.04-XFCE` | XFCE |
+| `Arch-bspwm-Kernel-5.10-and-up`, `Ubuntu-24.04-bspwm` | [bspwm](BSPWM.md) |
 
 Debian XFCE and Arch bspwm ran on a phone in December 2026. The other three are built from the same parts and
 were not tried on one yet. If you run one,
 [say how it went](https://github.com/Droidspaces/Droidspaces-rootfs-builder/issues).
 
-## The services
+## The service
 
-- **`zygone-xfce` or `zygone-bspwm`** runs the desktop and starts PulseAudio.
-- **`zygone-x`** runs Xwayland for it, the X server on Zygone's screen. The two start and stop together.
-- **A `.path` unit** named like the desktop starts it when Zygone comes up while the container already runs.
+`zygone-desktop` runs the desktop, on every image: Xwayland on Zygone's screen, PulseAudio, and XFCE or bspwm on them.
+It is Zygone's own [script](https://github.com/ravindu644/zygone/blob/main/docs/desktops/zygone-desktop), and starts
+with the container.
 
 A logout gives the phone back to Android, and the desktop stays down until you start it again. In the app's
 **Terminal**, as root:
 
 ```sh
-systemctl restart zygone-xfce     # XFCE
-systemctl restart zygone-bspwm    # bspwm
+systemctl restart zygone-desktop
 ```
 
-When it does not come up, `journalctl -u zygone-x -u zygone-xfce` (or `-u zygone-bspwm`) says why, and
-Zygone's [Troubleshooting](https://github.com/ravindu644/zygone/blob/main/docs/TROUBLESHOOTING.md#the-screen)
-has the usual causes.
+When it does not come up, `journalctl -u zygone-desktop` says why, and Zygone's
+[Troubleshooting](https://github.com/ravindu644/zygone/blob/main/docs/TROUBLESHOOTING.md#the-screen) has the usual
+causes.
 
 ## Environment variables
 
 Droidspaces writes the container's **Environment variables** from the app into `/run/droidspaces.env` at every
-start. Who reads them:
+start. Two of them are for the desktop:
 
-| Where | Gets them |
+| Variable | What it does |
 |---|---|
-| The app's **Terminal** and SSH | All of them, in a login shell |
-| The desktop's services | `DESKTOP_USER` only |
-| A terminal in the desktop | None, until you load them |
+| `DESKTOP_USER=alice` | [Who the desktop runs as](USERS.md#boot-the-desktop-as-that-user) |
+| `DESKTOP_GPU=virgl` | [What draws it](GPU.md): `virgl`, `turnip`, `mali` or `cpu` |
 
-So a GPU driver's variables do nothing for the desktop when you put them in the app. They go into the
-service's own file, as on [GPU](GPU.md#where-the-settings-go).
+The desktop reads no other. The app's **Terminal** and SSH get all of them, in a login shell.
 
 To try a variable on one program, load the file in a terminal in the desktop and start the program there:
 
@@ -76,6 +73,23 @@ To try a variable on one program, load the file in a terminal in the desktop and
 . /run/droidspaces.env
 glxgears -info
 ```
+
+## An image from before January 2027
+
+It has a service for each desktop, `zygone-xfce` or `zygone-bspwm`, and does not know `DESKTOP_GPU`. To get it without a new
+image, as root in the container, with `-x bspwm-session` in place of `-x startxfce4` on bspwm:
+
+```sh
+cd /etc/systemd/system && systemctl disable zygone-*.path zygone-*.service
+rm -r /etc/systemd/system/zygone-* /usr/local/bin/zygone-user
+D=https://raw.githubusercontent.com/ravindu644/zygone/main/docs/desktops
+curl -fL -o /usr/local/bin/zygone-desktop $D/zygone-desktop && chmod 755 /usr/local/bin/zygone-desktop
+curl -fL -o /etc/systemd/system/zygone-desktop.service $D/zygone-desktop.service
+sed -i 's|COMMAND|-x startxfce4|' /etc/systemd/system/zygone-desktop.service
+systemctl enable zygone-desktop
+```
+
+Then restart the container.
 
 ---
 

@@ -72,7 +72,7 @@ Programs that root starts cannot open a window there any more: Xwayland lets in 
 
 Take the line out and restart to go back to root.
 
-**The desktop does not come up any more?** `journalctl -t zygone-user` says
+**The desktop does not come up any more?** `journalctl -t zygone-desktop` says
 `DESKTOP_USER names no user of this container` when the name has a typo or the user was never created.
 
 ---

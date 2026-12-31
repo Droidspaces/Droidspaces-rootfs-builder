@@ -6,18 +6,8 @@ needs no **GPU access**.
 
 ## Turn it on
 
-It takes one drop-in, [virgl.conf](https://github.com/ravindu644/zygone/blob/main/docs/gpu/virgl/virgl.conf), for the desktop's
-service. In the container, as root, run the lines for your desktop:
-
-```sh
-# XFCE
-curl -fL --create-dirs -o /etc/systemd/system/zygone-xfce.service.d/virgl.conf https://raw.githubusercontent.com/ravindu644/zygone/main/docs/gpu/virgl/virgl.conf
-systemctl daemon-reload && systemctl restart zygone-xfce
-
-# bspwm
-curl -fL --create-dirs -o /etc/systemd/system/zygone-bspwm.service.d/virgl.conf https://raw.githubusercontent.com/ravindu644/zygone/main/docs/gpu/virgl/virgl.conf
-systemctl daemon-reload && systemctl restart zygone-bspwm
-```
+[Add](../GPU.md#turn-it-on) `DESKTOP_GPU=virgl` to the container's **Environment variables** in the app, and restart the
+container.
 
 ## Test
 

@@ -328,9 +328,9 @@ fi
 echo "Post-extraction fixes applied on $(date)" > /etc/droidspaces
 EOF_RUN
 
-# Xwayland, XFCE and sound come up on Zygone's screen from Zygone's own units
+# Xwayland, XFCE and sound come up on Zygone's screen with Zygone's zygone-desktop
 COPY scripts/install-zygone /usr/local/bin/install-zygone
-RUN chmod +x /usr/local/bin/install-zygone && install-zygone xfce
+RUN chmod +x /usr/local/bin/install-zygone && install-zygone -x startxfce4
 
 # Update icon and font caches in a final setup layer
 RUN gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true && \

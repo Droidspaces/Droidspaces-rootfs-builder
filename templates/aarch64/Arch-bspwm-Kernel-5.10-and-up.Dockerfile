@@ -140,11 +140,11 @@ RUN pacman -Syu --noconfirm && \
 # icon/font caches, and the Catppuccin theme.
 # ============================================================
 
-# Xwayland, bspwm and sound come up on Zygone's screen from Zygone's XFCE units,
-# which install-zygone rewrites to start bspwm-session
+# Xwayland, bspwm and sound come up on Zygone's screen with Zygone's zygone-desktop,
+# which starts bspwm-session
 COPY scripts/bspwm/bspwm-session /usr/local/bin/bspwm-session
 COPY scripts/install-zygone /usr/local/bin/install-zygone
-RUN chmod +x /usr/local/bin/bspwm-session /usr/local/bin/install-zygone && install-zygone bspwm
+RUN chmod +x /usr/local/bin/bspwm-session /usr/local/bin/install-zygone && install-zygone -x bspwm-session
 
 # Update icon and font caches in a final setup layer
 RUN gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true && \

@@ -15,17 +15,7 @@ skip any guide that has you install it.
    usermod -aG droidspaces-gpu alice
    ```
 
-3. **Give Xwayland the driver,** with the drop-in
-   [turnip-x.conf](https://github.com/ravindu644/zygone/blob/main/docs/gpu/turnip/turnip-x.conf). As root, the
-   first lines for both desktops, then the one for yours:
-
-   ```sh
-   curl -fL --create-dirs -o /etc/systemd/system/zygone-x.service.d/turnip.conf https://raw.githubusercontent.com/ravindu644/zygone/main/docs/gpu/turnip/turnip-x.conf
-   systemctl daemon-reload
-
-   systemctl restart zygone-xfce     # XFCE
-   systemctl restart zygone-bspwm    # bspwm
-   ```
+3. **[Add](../GPU.md#turn-it-on)** `DESKTOP_GPU=turnip` to its **Environment variables** in the app, and restart it.
 
 ## Test
 
@@ -34,8 +24,8 @@ full-screen `glxgears` ran at 84 fps in XFCE, against 50 on the CPU.
 
 ## Good to know
 
-- **The file is for Xwayland, not for the desktop.** Its `MESA_LOADER_DRIVER_OVERRIDE=kgsl` in the desktop's
-  own service, or in your shell, ends every X11 OpenGL program with `X error: 11`
+- **Do not set `MESA_LOADER_DRIVER_OVERRIDE=kgsl` yourself.** `DESKTOP_GPU=turnip` gives it to Xwayland alone. In your
+  shell it ends every X11 OpenGL program with `X error: 11`
   ([#142](https://github.com/lfdevs/mesa-for-android-container/issues/142)).
 - **OpenGL ES programs that use EGL,** such as `es2gears_x11`, stay on the CPU.
 - **An upgrade leaves this Mesa alone.** Its packages are on hold in `apt`, and on `IgnorePkg` in `pacman`. On

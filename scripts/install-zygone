@@ -1,55 +1,30 @@
 #!/bin/sh
-# Puts Zygone's guest files into a desktop image: the units that run an X11 desktop on Zygone's
-# screen through Xwayland, the zygone-user helper they start everything with (root, or the
-# DESKTOP_USER from Droidspaces), and the file that points PulseAudio at Zygone's speaker pipe.
-# They are fetched from Zygone's docs at the commit below, so this repo holds no copy that can drift.
+# Puts Zygone's guest files into a desktop image: zygone-desktop, which runs a desktop on Zygone's screen, its
+# service, and the file that points PulseAudio at Zygone's speaker pipe. They are fetched from Zygone's docs at the
+# commit below, so this repo holds no copy that can drift.
 #
-#   install-zygone xfce     XFCE, as Zygone's docs/desktops/xfce/README.md sets it up
-#   install-zygone bspwm    the same units under bspwm's name, starting bspwm-session in place of XFCE
+#   install-zygone startplasma-wayland    a Wayland desktop, by the command that starts it
+#   install-zygone -x startxfce4          an X11 desktop
 set -eu
 
 # Every desktop template takes Zygone's files from this commit: bump this one line.
-ZYGONE_COMMIT=bd8cc77b296b2f97630fb4ec8c6636c44658e9a6
+ZYGONE_COMMIT=6e0efceef46f81775d885e820228c484b1c33a4b
 DOCS="https://raw.githubusercontent.com/ravindu644/zygone/$ZYGONE_COMMIT/docs"
 
-case "${1:-}" in
-    xfce|bspwm) desktop=$1 ;;
-    *) echo "Usage: $0 xfce|bspwm" >&2; exit 1 ;;
-esac
+[ $# -gt 0 ] || { echo "Usage: $0 [-x] COMMAND..." >&2; exit 1; }
 
 # One 503 from GitHub must not fail a build, and with it the whole release.
 fetch() { curl -fsSL --retry 3 --create-dirs -o "$2" "$DOCS/$1"; }
 
-# zygone-user drops to DESKTOP_USER with these. Without them the desktop fails on the phone, so
-# stop the build here.
-command -v setpriv >/dev/null && command -v getent >/dev/null || {
-    echo "Error: the image lacks setpriv or getent" >&2
+# What zygone-desktop runs a desktop with. Without them it fails on the phone, so stop the build here.
+command -v setpriv >/dev/null && command -v getent >/dev/null && command -v dbus-run-session >/dev/null || {
+    echo "Error: the image lacks setpriv, getent or dbus-run-session" >&2
     exit 1
 }
 
 fetch sound/pulseaudio/zygone.pa /etc/pulse/default.pa.d/zygone.pa
-fetch desktops/zygone-user /usr/local/bin/zygone-user
-chmod 755 /usr/local/bin/zygone-user
-cd /etc/systemd/system
-for unit in zygone-x.service zygone-xfce.service zygone-xfce.path; do
-    fetch "desktops/xfce/$unit" "$unit"
-done
-
-if [ "$desktop" = bspwm ]; then
-    # Zygone has no bspwm units. bspwm is an X11 window manager, so it rides Xwayland the way
-    # XFCE does, and a rewrite of the XFCE units follows every fix Zygone makes to them.
-    mv zygone-xfce.service zygone-bspwm.service
-    mv zygone-xfce.path zygone-bspwm.path
-    sed -i -e 's/zygone-xfce/zygone-bspwm/g' -e 's/XFCE/bspwm/g' \
-        -e 's|/usr/bin/startxfce4|/usr/local/bin/bspwm-session|' \
-        zygone-x.service zygone-bspwm.service zygone-bspwm.path
-    # A newer commit can word these lines differently. Fail the build then, not the desktop.
-    if ! grep -q '^ExecStart=.*/usr/local/bin/bspwm-session$' zygone-bspwm.service ||
-        grep -qi xfce zygone-x.service zygone-bspwm.service zygone-bspwm.path; then
-        echo "Error: Zygone's XFCE units changed and the bspwm rewrite no longer fits them" >&2
-        exit 1
-    fi
-fi
-
-# The path unit's Also= enables the service with it.
-systemctl enable "zygone-$desktop.path"
+fetch desktops/zygone-desktop /usr/local/bin/zygone-desktop
+chmod 755 /usr/local/bin/zygone-desktop
+fetch desktops/zygone-desktop.service /etc/systemd/system/zygone-desktop.service
+sed -i "s|COMMAND|$*|" /etc/systemd/system/zygone-desktop.service
+systemctl enable zygone-desktop

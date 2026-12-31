@@ -71,12 +71,11 @@ A plain distribution needs a few changes before it runs well on Android, and eve
 
 | Script | What it does in the image |
 |---|---|
-| [`install-zygone`](../scripts/install-zygone) | Fetches Zygone's units, its `zygone-user` helper and the sound file, and enables the desktop. `xfce` or `bspwm` says which. |
+| [`install-zygone`](../scripts/install-zygone) | Fetches Zygone's `zygone-desktop`, its service and the sound file, and enables it with the command that starts the desktop: `install-zygone -x startxfce4`. `-x` is for an X11 desktop. |
 | [`install-mesa`](../scripts/install-mesa) | Installs lfdevs' newest Mesa and puts it on hold. For Ubuntu 24.04, Debian 13, Kali and Arch, on `aarch64` only. |
 
 `install-zygone` takes every file from one Zygone commit, `ZYGONE_COMMIT` at its top. To follow a newer
-Zygone, change that one line. Zygone has no units for bspwm, so the script rewrites the XFCE ones, and stops
-the build when they no longer fit.
+Zygone, change that one line.
 
 ## Add an architecture
 

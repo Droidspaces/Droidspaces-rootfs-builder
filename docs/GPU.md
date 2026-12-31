@@ -13,37 +13,26 @@ ls /dev | grep -E 'kgsl|mali|pvr'
 
 `kgsl-3d0` is an Adreno, `mali0` a Mali, `pvrsrvkm` a PowerVR.
 
-## Pick a path
+## Turn it on
 
-| GPU | Path |
-|---|---|
-| Any | [VirGL](gpu/VIRGL.md): OpenGL through Zygone. One file, no GPU access needed. Seen on Mali and Adreno. Start here. |
-| Adreno | [Turnip](gpu/TURNIP.md): the GPU itself, with OpenGL and Vulkan. |
-| Mali | [Mali, natively](gpu/MALI.md): the GPU itself, with a Mesa you install. Advanced. |
-
-Use one at a time.
-
-## Where the settings go
-
-A GPU path is a few environment variables. The desktop is a systemd service, so they go into a drop-in: a
-small `.conf` file in a folder named after the service. The files come from
-[Zygone's docs](https://github.com/ravindu644/zygone/tree/main/docs/gpu), and each page here has the command
-for each desktop.
-
-| Desktop | Its programs | Xwayland |
+| In the app | For | What it is |
 |---|---|---|
-| XFCE | `/etc/systemd/system/zygone-xfce.service.d/` | `/etc/systemd/system/zygone-x.service.d/` |
-| bspwm | `/etc/systemd/system/zygone-bspwm.service.d/` | `/etc/systemd/system/zygone-x.service.d/` |
+| `DESKTOP_GPU=virgl` | Any GPU | [VirGL](gpu/VIRGL.md): OpenGL through Zygone. No GPU access needed. Seen on Mali and Adreno. Start here. |
+| `DESKTOP_GPU=turnip` | Adreno | [Turnip](gpu/TURNIP.md): the GPU itself, with OpenGL and Vulkan. |
+| `DESKTOP_GPU=mali` | Mali | [Mali, natively](gpu/MALI.md): the GPU itself, with a Mesa you install. Advanced. |
+| `DESKTOP_GPU=cpu` | Any phone | The CPU, also when Mesa finds a GPU by itself. |
 
-A command from Zygone's own pages that names `zygone-xfce` works on a bspwm image once you write
-`zygone-bspwm` in its place. The bspwm commands on these pages are made that way, and were not run on a phone
-yet.
+1. **Add the line.** In the app, open the container's menu, **Edit configuration**, and under **Advanced options** tap
+   **Environment variables**. Add one line from the table, then **Save changes**.
+2. **Restart the container.** The desktop, and every program you start in it, now draws that way.
 
-The app's **Environment variables** do not reach the desktop:
-[Environment variables](DESKTOPS.md#environment-variables) says what they do reach.
+Take the line out and restart to go back.
 
-**To go back to the CPU,** delete the `.conf` file, run `systemctl daemon-reload` and restart the desktop's
-service.
+**When it cannot be used,** because of a typo, a missing driver, or a GPU that the desktop's user may not open, the CPU
+draws, and `journalctl -t zygone-desktop` says why.
+
+An image from before January 2027 does not know the line yet:
+[this](DESKTOPS.md#an-image-from-before-january-2027) adds it.
 
 ## Who draws now
 

@@ -12,8 +12,8 @@ Actions builds and publishes them all, every week.
 - **A desktop on the phone's own screen.** The XFCE and bspwm images come up on
   [Zygone](https://github.com/ravindu644/zygone) with sound, once its switch is on.
 - **The GPU, when you want it.** [VirGL](docs/gpu/VIRGL.md) for a Mali or an Adreno, and
-  [Turnip](docs/gpu/TURNIP.md) for an Adreno, are one small file each. The Mesa they need is in the desktop
-  images.
+  [Turnip](docs/gpu/TURNIP.md) for an Adreno, are one line in the app each: `DESKTOP_GPU=virgl`. The Mesa they need
+  is in the desktop images.
 - **From tiny to complete.** Minimal is a small system with SSH, Base adds compilers and Docker, and the
   desktop images add the screen.
 - **One file per image.** A new distribution is one Dockerfile. The build, the release and the app's list pick
@@ -51,7 +51,7 @@ A desktop runs as root until you name another user. In short: create the user in
 |------|----------------|
 | [Images](docs/IMAGES.md) | Which images there are, how to get one, and the first steps inside: passwords, SSH, OpenWrt. |
 | [Users](docs/USERS.md) | A user of your own, `sudo`, and booting the desktop as that user. |
-| [Desktop images](docs/DESKTOPS.md) | XFCE and bspwm on the phone's screen, their services, and what the app's environment variables reach. |
+| [Desktop images](docs/DESKTOPS.md) | XFCE and bspwm on the phone's screen, their service, and what the app's environment variables reach. |
 | [GPU](docs/GPU.md) | Who draws the desktop, and the way to the phone's GPU: VirGL, Turnip or Mali. |
 | [The bspwm desktop](docs/BSPWM.md) | The touch desktop's bars, gestures and settings, and how to restore it. |
 | [Adding an image](docs/BUILDING.md) | Building on your computer, a new distribution, its labels, a new architecture. |
