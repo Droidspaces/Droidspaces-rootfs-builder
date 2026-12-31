@@ -16,11 +16,13 @@ RUN chmod +x /usr/local/bin/download-firmware /etc/profile.d/ds-aliases.sh
 # - powerdevil's start. It dims and turns off the screen, and holds the brightness, which are all Android's. In
 #   Zygone a screen that KWin turned off stays as a dimmed picture that takes a double tap to come back
 # - the Wi-Fi page of Plasma Mobile's first start, which stays empty
+# - two helpers for the tray icons and the menu bar of X11 programs, as Plasma Mobile has neither
 # - the icons of programs for a terminal or for developers
 # They go under the first [options] alone: Arch Linux ARM's pacman.conf has two.
 RUN sed -i -e '0,/^\[options\]/{//r /dev/stdin' -e '}' /etc/pacman.conf <<'EOF'
 NoExtract = etc/xdg/autostart/powerdevil.desktop
 NoExtract = usr/share/plasma/mobileinitialstart/org.kde.plasma.mobileinitialstart.wifi/*
+NoExtract = etc/xdg/autostart/xembedsniproxy.desktop etc/xdg/autostart/gmenudbusmenuproxy.desktop
 NoExtract = usr/share/applications/btop.desktop usr/share/applications/micro.desktop
 NoExtract = usr/share/applications/vim.desktop usr/share/applications/lstopo.desktop
 NoExtract = usr/share/applications/qdbusviewer.desktop usr/share/applications/org.kde.kate.desktop
@@ -149,6 +151,17 @@ kcm_mobile_power=false
 kcm_cellular_network=false
 kcm_waydroidintegration=false
 EOF
+
+# No index of all files: it reads them in the background, on a phone that Android already keeps busy.
+# "balooctl6 enable" turns it on.
+cat > /etc/xdg/baloofilerc << 'EOF'
+[Basic Settings]
+Indexing-Enabled=false
+EOF
+
+# The battery's level comes from UPower, which asks for a user namespace and does not start on a kernel without them
+mkdir -p /etc/systemd/system/upower.service.d
+printf '[Service]\nPrivateUsers=no\n' > /etc/systemd/system/upower.service.d/no-user-namespace.conf
 
 # The power menu ends or restarts the container, for a desktop user in wheel. Android stays on.
 cat > /etc/polkit-1/rules.d/10-droidspaces-power.rules << 'EOF'
